@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Windows.Media;
 
 namespace OMNIA.Models
 {
@@ -21,6 +22,22 @@ namespace OMNIA.Models
         public string IconEmoji { get; set; } = "📦";
         public string IconColor { get; set; } = "#6366F1";
         public string Description { get; set; } = string.Empty;
+
+        // Color value for XAML binding
+        public Color IconColorValue
+        {
+            get
+            {
+                try
+                {
+                    return (Color)ColorConverter.ConvertFromString(IconColor);
+                }
+                catch
+                {
+                    return Colors.Purple;
+                }
+            }
+        }
 
         private bool _isInstalled;
         public bool IsInstalled

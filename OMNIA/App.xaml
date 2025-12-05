@@ -1,15 +1,17 @@
 <Application x:Class="OMNIA.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:utils="clr-namespace:OMNIA.Utils"
-             StartupUri="Views/MainWindow.xaml">
+             xmlns:utils="clr-namespace:OMNIA.Utils">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/Animations.xaml"/>
                 <ResourceDictionary Source="Resources/Styles/Buttons.xaml"/>
                 <ResourceDictionary Source="Resources/Styles/TextStyles.xaml"/>
                 <ResourceDictionary Source="Resources/Styles/Cards.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/StoreStyles.xaml"/>
+                <ResourceDictionary Source="Resources/Styles/PCOrganizerStyles.xaml"/>
                 <ResourceDictionary Source="Resources/Controls/OmniaLogo.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
@@ -38,6 +40,12 @@
             <utils:InverseBoolConverter x:Key="InverseBoolConverter"/>
             <utils:PercentageToPixelWidthConverter x:Key="PercentageToPixelWidthConverter"/>
             <utils:SteamVisibilityConverter x:Key="SteamVisibilityConverter"/>
+            <utils:BoolToColorConverter x:Key="BoolToColorConverter"/>
+            <utils:BoolToAlignmentConverter x:Key="BoolToAlignmentConverter"/>
+            <utils:BoolToTextConverter x:Key="BoolToTextConverter"/>
+            <utils:PercentToWidthSimpleConverter x:Key="PercentToWidthSimpleConverter"/>
+            <utils:GreaterThan90Converter x:Key="GreaterThan90Converter"/>
+            <utils:GreaterThan75Converter x:Key="GreaterThan75Converter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -171,9 +171,16 @@ namespace OMNIA.Services
                         monitoredGame.IsRunning = false;
                         monitoredGame.Game.IsCurrentlyPlaying = false;
 
-                        // Update last played time
-                        _playHistoryService.RecordGameLaunch(monitoredGame.GameKey, monitoredGame.Game.Name);
-                        monitoredGame.Game.LastPlayed = DateTime.Now;
+                        var endTime = DateTime.Now;
+
+                        // Record full session with duration
+                        _playHistoryService.RecordGameSession(
+                            monitoredGame.GameKey,
+                            monitoredGame.Game.Name,
+                            monitoredGame.LaunchTime,
+                            endTime);
+
+                        monitoredGame.Game.LastPlayed = endTime;
 
                         // Notify listeners
                         OnGameStatusChanged(monitoredGame.GameKey, false);

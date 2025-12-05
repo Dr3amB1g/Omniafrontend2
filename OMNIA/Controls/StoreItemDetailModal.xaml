@@ -1,0 +1,273 @@
+<UserControl x:Class="OMNIA.Controls.StoreItemDetailModal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:OMNIA.Controls"
+             x:Name="DetailModal">
+
+    <UserControl.Resources>
+        <!-- Action Button Style -->
+        <Style x:Key="ModalActionButton" TargetType="Button">
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="10" Background="{TemplateBinding Background}"
+                                BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary Button -->
+        <Style x:Key="ModalSecondaryButton" TargetType="Button" BasedOn="{StaticResource ModalActionButton}">
+            <Setter Property="Background" Value="#1E1E22"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#3A3A40"/>
+        </Style>
+
+        <!-- Badge Style -->
+        <Style x:Key="DetailBadge" TargetType="Border">
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Modal Overlay -->
+    <Grid Background="#E0000000" Visibility="{Binding IsOpen, ElementName=DetailModal, Converter={StaticResource BoolToVisibilityConverter}}">
+        <!-- Click outside to close -->
+        <Grid.InputBindings>
+            <MouseBinding MouseAction="LeftClick" Command="{Binding CloseCommand, ElementName=DetailModal}"/>
+        </Grid.InputBindings>
+
+        <!-- Modal Content -->
+        <Border MaxWidth="900" MaxHeight="650" Margin="40"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                CornerRadius="20" Background="#0D0D12" ClipToBounds="True">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" BlurRadius="60" ShadowDepth="0" Opacity="0.8"/>
+            </Border.Effect>
+            <Border.InputBindings>
+                <MouseBinding MouseAction="LeftClick" Command="{x:Null}"/>
+            </Border.InputBindings>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="400"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Preview Area -->
+                <Border Grid.Column="0" Background="#08080A" CornerRadius="20,0,0,20">
+                    <Grid>
+                        <!-- Theme Preview (shown for themes) -->
+                        <controls:ThemePreviewControl x:Name="ThemePreviewArea"
+                                                      ThemeColors="{Binding SelectedTheme.ThemeData, ElementName=DetailModal}"
+                                                      Width="320" Height="220"
+                                                      Visibility="{Binding IsThemeItem, ElementName=DetailModal, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                        <!-- Widget Preview (shown for widgets) -->
+                        <Border x:Name="WidgetPreviewArea"
+                                Visibility="{Binding IsWidgetItem, ElementName=DetailModal, Converter={StaticResource BoolToVisibilityConverter}}"
+                                Width="280" Height="180" CornerRadius="16"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Background="#141418">
+                            <Grid>
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding WidgetIcon, ElementName=DetailModal}"
+                                               FontSize="48" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding ItemName, ElementName=DetailModal}"
+                                               FontSize="16" FontWeight="SemiBold" Foreground="White"
+                                               HorizontalAlignment="Center" Margin="0,12,0,4"/>
+                                    <Border Background="#2A2A30" CornerRadius="4" Padding="8,4" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding WidgetSizeDisplay, ElementName=DetailModal}"
+                                                   FontSize="11" Foreground="#888"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Frame Preview (shown for frames) -->
+                        <Border x:Name="FramePreviewArea"
+                                Visibility="{Binding IsFrameItem, ElementName=DetailModal, Converter={StaticResource BoolToVisibilityConverter}}"
+                                Width="200" Height="200"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Grid>
+                                <!-- Profile circle -->
+                                <Ellipse Width="120" Height="120" Fill="#2A2A30"/>
+                                <TextBlock Text="👤" FontSize="48" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <!-- Frame overlay would go here -->
+                                <Border CornerRadius="100" BorderThickness="4"
+                                        BorderBrush="{Binding FrameRarityBrush, ElementName=DetailModal}"
+                                        Width="140" Height="140"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Rarity Badge (for frames) -->
+                        <Border Visibility="{Binding IsFrameItem, ElementName=DetailModal, Converter={StaticResource BoolToVisibilityConverter}}"
+                                VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,30"
+                                Background="{Binding FrameRarityBrush, ElementName=DetailModal}"
+                                CornerRadius="6" Padding="12,6">
+                            <TextBlock Text="{Binding FrameRarity, ElementName=DetailModal}"
+                                       FontSize="12" FontWeight="Bold" Foreground="White"/>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Right: Details -->
+                <Grid Grid.Column="1" Margin="28">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Close Button -->
+                    <Button Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top"
+                            Width="36" Height="36" Cursor="Hand"
+                            Command="{Binding CloseCommand, ElementName=DetailModal}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" CornerRadius="18" Background="#1A1A1E">
+                                    <TextBlock Text="✕" FontSize="14" Foreground="#888"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#2A2A30"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Header -->
+                    <StackPanel Grid.Row="1" Margin="0,0,50,0">
+                        <!-- Badges Row -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <Border Style="{StaticResource DetailBadge}"
+                                    Background="{Binding BadgeBackground, ElementName=DetailModal}"
+                                    Visibility="{Binding HasBadge, ElementName=DetailModal, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <TextBlock Text="{Binding BadgeText, ElementName=DetailModal}"
+                                           FontSize="11" FontWeight="Bold" Foreground="White"/>
+                            </Border>
+                            <Border Style="{StaticResource DetailBadge}" Background="#1E3A1E" Margin="8,0,0,0"
+                                    Visibility="{Binding IsOnSale, ElementName=DetailModal, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <TextBlock Text="{Binding SaleText, ElementName=DetailModal}"
+                                           FontSize="11" FontWeight="Bold" Foreground="#4ADE80"/>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Title -->
+                        <TextBlock Text="{Binding ItemName, ElementName=DetailModal}"
+                                   FontSize="28" FontWeight="Bold" Foreground="White"
+                                   TextWrapping="Wrap"/>
+
+                        <!-- Category/Type -->
+                        <TextBlock Text="{Binding ItemCategory, ElementName=DetailModal}"
+                                   FontSize="14" Foreground="#666" Margin="0,6,0,0"/>
+                    </StackPanel>
+
+                    <!-- Description & Features -->
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,20,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{Binding ItemDescription, ElementName=DetailModal}"
+                                       FontSize="14" Foreground="#AAA" TextWrapping="Wrap"
+                                       LineHeight="22"/>
+
+                            <!-- Features List (for widgets) -->
+                            <StackPanel Visibility="{Binding IsWidgetItem, ElementName=DetailModal, Converter={StaticResource BoolToVisibilityConverter}}"
+                                        Margin="0,20,0,0">
+                                <TextBlock Text="Features" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="#888" Margin="0,0,0,10"/>
+                                <StackPanel>
+                                    <TextBlock Text="• Resizable on dashboard" Foreground="#AAA" FontSize="13" Margin="0,4"/>
+                                    <TextBlock Text="• Customizable settings" Foreground="#AAA" FontSize="13" Margin="0,4"/>
+                                    <TextBlock Text="• Real-time updates" Foreground="#AAA" FontSize="13" Margin="0,4"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Color Palette (for themes) -->
+                            <StackPanel Visibility="{Binding IsThemeItem, ElementName=DetailModal, Converter={StaticResource BoolToVisibilityConverter}}"
+                                        Margin="0,20,0,0">
+                                <TextBlock Text="Color Palette" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="#888" Margin="0,0,0,10"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="40" Height="40" CornerRadius="8" Margin="0,0,8,0"
+                                            Background="{Binding ThemePrimaryBrush, ElementName=DetailModal}"
+                                            ToolTip="Primary"/>
+                                    <Border Width="40" Height="40" CornerRadius="8" Margin="0,0,8,0"
+                                            Background="{Binding ThemeAccentBrush, ElementName=DetailModal}"
+                                            ToolTip="Accent"/>
+                                    <Border Width="40" Height="40" CornerRadius="8" Margin="0,0,8,0"
+                                            Background="{Binding ThemeSecondaryBrush, ElementName=DetailModal}"
+                                            ToolTip="Secondary"/>
+                                    <Border Width="40" Height="40" CornerRadius="8" Margin="0,0,8,0"
+                                            Background="{Binding ThemeTertiaryBrush, ElementName=DetailModal}"
+                                            ToolTip="Tertiary"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Action Area -->
+                    <Grid Grid.Row="3" Margin="0,20,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Price -->
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding IsOnSale, ElementName=DetailModal, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <TextBlock Text="{Binding OriginalPrice, ElementName=DetailModal}"
+                                           FontSize="16" Foreground="#666" TextDecorations="Strikethrough"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding PriceDisplay, ElementName=DetailModal}"
+                                       FontSize="26" FontWeight="Bold" Foreground="White"/>
+                        </StackPanel>
+
+                        <!-- Action Buttons -->
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <!-- Wishlist -->
+                            <Button Style="{StaticResource ModalSecondaryButton}" Width="44" Margin="0,0,10,0"
+                                    Command="{Binding ToggleWishlistCommand, ElementName=DetailModal}"
+                                    ToolTip="Add to Wishlist">
+                                <TextBlock Text="♡" FontSize="18"/>
+                            </Button>
+
+                            <!-- Primary Action -->
+                            <Button x:Name="PrimaryActionButton" Width="160"
+                                    Style="{StaticResource ModalActionButton}"
+                                    Command="{Binding PrimaryActionCommand, ElementName=DetailModal}">
+                                <Button.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#FF6B35" Offset="0"/>
+                                        <GradientStop Color="#8B5CF6" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Button.Background>
+                                <TextBlock Text="{Binding PrimaryActionText, ElementName=DetailModal}" Foreground="White"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

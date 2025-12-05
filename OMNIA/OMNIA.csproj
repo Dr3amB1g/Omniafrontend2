@@ -65,6 +65,9 @@
     <Resource Include="Assets\Logos\amd.png" />
     <Resource Include="Assets\Logos\msi.png" />
     <Resource Include="Assets\Logos\razer.png" />
+    <!-- OMNIA Branding -->
+    <Resource Include="Assets\Logos\omnia-pictorial.png" />
+    <Resource Include="Assets\omnia.ico" />
   </ItemGroup>
 
 </Project>

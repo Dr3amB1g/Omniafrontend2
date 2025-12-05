@@ -573,7 +573,7 @@ namespace OMNIA.ViewModels
 
             // Initialize commands
             RunNetworkTestCommand = new RelayCommand(async (param) => await RunNetworkTest());
-            RestartAsAdminCommand = new RelayCommand(RestartAsAdmin);
+            RestartAsAdminCommand = new RelayCommand((object? p) => RestartAsAdmin(p));
 
             // Check administrator privileges
             CheckAdministratorPrivileges();
@@ -899,13 +899,13 @@ namespace OMNIA.ViewModels
             }
         }
 
-        private void RestartAsAdmin(object parameter)
+        private void RestartAsAdmin(object? parameter)
         {
             try
             {
                 var processInfo = new System.Diagnostics.ProcessStartInfo
                 {
-                    FileName = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName,
+                    FileName = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName ?? "",
                     UseShellExecute = true,
                     Verb = "runas" // This triggers the UAC prompt
                 };
@@ -918,6 +918,33 @@ namespace OMNIA.ViewModels
                 System.Diagnostics.Debug.WriteLine($"Failed to restart as admin: {ex.Message}");
             }
         }
+
+        /// <summary>
+        /// Pauses hardware monitoring when the view is not active (tab lifecycle management)
+        /// </summary>
+        public void PauseMonitoring()
+        {
+            _updateTimer?.Stop();
+            System.Diagnostics.Debug.WriteLine("HardwareViewModel: Monitoring paused");
+        }
+
+        /// <summary>
+        /// Resumes hardware monitoring when the view becomes active
+        /// </summary>
+        public void ResumeMonitoring()
+        {
+            if (_updateTimer != null && !_updateTimer.IsEnabled)
+            {
+                UpdateHardwareInfo(); // Immediate update when resuming
+                _updateTimer.Start();
+                System.Diagnostics.Debug.WriteLine("HardwareViewModel: Monitoring resumed");
+            }
+        }
+
+        /// <summary>
+        /// Gets whether monitoring is currently active
+        /// </summary>
+        public bool IsMonitoringActive => _updateTimer?.IsEnabled ?? false;
 
         public void Dispose()
         {

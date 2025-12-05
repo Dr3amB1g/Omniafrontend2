@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using OMNIA.Models;
 using OMNIA.Services;
@@ -15,6 +17,9 @@ using OMNIA.Utils;
 
 namespace OMNIA.ViewModels
 {
+    /// <summary>
+    /// Simplified Performance ViewModel - One-click optimization experience
+    /// </summary>
     public class PerformanceViewModel : INotifyPropertyChanged, IDisposable
     {
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -24,6 +29,7 @@ namespace OMNIA.ViewModels
         private readonly GamingPerformanceService _performanceService;
         private readonly GameOptimizationService _optimizationService;
         private readonly GameLibraryService _libraryService;
+        private readonly SupabaseService _supabaseService;
         private readonly Dispatcher _dispatcher;
         private readonly Timer _monitoringTimer;
         private bool _isMonitoring;
@@ -35,15 +41,7 @@ namespace OMNIA.ViewModels
         public HardwareProfile? HardwareProfile
         {
             get => _hardwareProfile;
-            set { _hardwareProfile = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasHardwareProfile)); }
-        }
-        public bool HasHardwareProfile => HardwareProfile != null;
-
-        private bool _isAnalyzingHardware;
-        public bool IsAnalyzingHardware
-        {
-            get => _isAnalyzingHardware;
-            set { _isAnalyzingHardware = value; OnPropertyChanged(); }
+            set { _hardwareProfile = value; OnPropertyChanged(); }
         }
 
         #endregion
@@ -57,77 +55,44 @@ namespace OMNIA.ViewModels
             set { _currentPerformance = value; OnPropertyChanged(); }
         }
 
-        private ObservableCollection<PerformanceDataPoint> _performanceHistory = new();
-        public ObservableCollection<PerformanceDataPoint> PerformanceHistory
-        {
-            get => _performanceHistory;
-            set { _performanceHistory = value; OnPropertyChanged(); }
-        }
-
-        // Live values for graphs
-        public ObservableCollection<double> CpuHistory { get; } = new();
-        public ObservableCollection<double> GpuHistory { get; } = new();
-        public ObservableCollection<double> RamHistory { get; } = new();
-
-        private bool _isMonitoringEnabled = true;
-        public bool IsMonitoringEnabled
-        {
-            get => _isMonitoringEnabled;
-            set
-            {
-                _isMonitoringEnabled = value;
-                OnPropertyChanged();
-                if (value) StartMonitoring(); else StopMonitoring();
-            }
-        }
-
         #endregion
 
-        #region Properties - Game Optimization
+        #region Properties - Games
 
         private ObservableCollection<GameOptimizationInfo> _gamesForOptimization = new();
         public ObservableCollection<GameOptimizationInfo> GamesForOptimization
         {
             get => _gamesForOptimization;
-            set { _gamesForOptimization = value; OnPropertyChanged(); }
-        }
-
-        private GameOptimizationInfo? _selectedGame;
-        public GameOptimizationInfo? SelectedGame
-        {
-            get => _selectedGame;
             set
             {
-                _selectedGame = value;
+                _gamesForOptimization = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(HasSelectedGame));
-                OnPropertyChanged(nameof(SelectedGameSettings));
-                UpdateProfileCards();
-            }
-        }
-        public bool HasSelectedGame => SelectedGame != null;
-
-        public GraphicsSettings? SelectedGameSettings => SelectedGame?.GetSettingsForProfile(SelectedProfile);
-
-        private OptimizationProfile _selectedProfile = OptimizationProfile.Recommended;
-        public OptimizationProfile SelectedProfile
-        {
-            get => _selectedProfile;
-            set
-            {
-                _selectedProfile = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(SelectedGameSettings));
-                UpdateProfileCards();
+                OnPropertyChanged(nameof(HasGames));
+                OnPropertyChanged(nameof(HasNoGames));
+                OnPropertyChanged(nameof(GamesCountText));
+                OnPropertyChanged(nameof(OptimizedGamesText));
             }
         }
 
-        private ObservableCollection<OptimizationProfileCard> _profileCards = new();
-        public ObservableCollection<OptimizationProfileCard> ProfileCards
+        public bool HasGames => GamesForOptimization.Any();
+        public bool HasNoGames => !HasGames;
+
+        public string GamesCountText => GamesForOptimization.Count == 1
+            ? "1 game detected"
+            : $"{GamesForOptimization.Count} games detected";
+
+        public string OptimizedGamesText
         {
-            get => _profileCards;
-            set { _profileCards = value; OnPropertyChanged(); }
+            get
+            {
+                var optimized = GamesForOptimization.Count(g => g.IsOptimized);
+                return $"{optimized} of {GamesForOptimization.Count} optimized";
+            }
         }
+
+        #endregion
+
+        #region Properties - Optimization State
 
         private bool _isOptimizing;
         public bool IsOptimizing
@@ -136,91 +101,95 @@ namespace OMNIA.ViewModels
             set { _isOptimizing = value; OnPropertyChanged(); }
         }
 
-        private string _optimizationStatus = string.Empty;
-        public string OptimizationStatus
+        private string _optimizationProgress = string.Empty;
+        public string OptimizationProgress
         {
-            get => _optimizationStatus;
-            set { _optimizationStatus = value; OnPropertyChanged(); }
+            get => _optimizationProgress;
+            set { _optimizationProgress = value; OnPropertyChanged(); }
+        }
+
+        private int _optimizationProgressPercent;
+        public int OptimizationProgressPercent
+        {
+            get => _optimizationProgressPercent;
+            set { _optimizationProgressPercent = value; OnPropertyChanged(); }
         }
 
         #endregion
 
-        #region Properties - Quick Optimizations
+        #region Properties - Preset Selection
 
-        private ObservableCollection<QuickOptimizationAction> _quickOptimizations = new();
-        public ObservableCollection<QuickOptimizationAction> QuickOptimizations
+        private string _selectedPreset = "Balanced";
+        public string SelectedPreset
         {
-            get => _quickOptimizations;
-            set { _quickOptimizations = value; OnPropertyChanged(); }
-        }
-
-        private ObservableCollection<OptimizationRecommendation> _recommendations = new();
-        public ObservableCollection<OptimizationRecommendation> Recommendations
-        {
-            get => _recommendations;
-            set { _recommendations = value; OnPropertyChanged(); }
-        }
-
-        private bool _isRunningQuickOptimize;
-        public bool IsRunningQuickOptimize
-        {
-            get => _isRunningQuickOptimize;
-            set { _isRunningQuickOptimize = value; OnPropertyChanged(); }
-        }
-
-        #endregion
-
-        #region Properties - UI State
-
-        private string _statusText = "Ready to optimize your gaming experience";
-        public string StatusText
-        {
-            get => _statusText;
-            set { _statusText = value; OnPropertyChanged(); }
-        }
-
-        private int _selectedTabIndex;
-        public int SelectedTabIndex
-        {
-            get => _selectedTabIndex;
-            set { _selectedTabIndex = value; OnPropertyChanged(); }
-        }
-
-        private bool _showGameOptimizer = true;
-        public bool ShowGameOptimizer
-        {
-            get => _showGameOptimizer;
-            set { _showGameOptimizer = value; OnPropertyChanged(); }
-        }
-
-        private string _searchText = string.Empty;
-        public string SearchText
-        {
-            get => _searchText;
+            get => _selectedPreset;
             set
             {
-                _searchText = value;
+                _selectedPreset = value;
                 OnPropertyChanged();
-                FilterGames();
+                OnPropertyChanged(nameof(IsQualityPreset));
+                OnPropertyChanged(nameof(IsBalancedPreset));
+                OnPropertyChanged(nameof(IsPerformancePreset));
+                OnPropertyChanged(nameof(SelectedPresetDescription));
+                OnPropertyChanged(nameof(SelectedPresetColor));
+                OnPropertyChanged(nameof(SelectedPresetEmoji));
             }
         }
+
+        public bool IsQualityPreset => SelectedPreset == "Quality";
+        public bool IsBalancedPreset => SelectedPreset == "Balanced";
+        public bool IsPerformancePreset => SelectedPreset == "Performance";
+
+        public string SelectedPresetDescription => SelectedPreset switch
+        {
+            "Quality" => "Best visuals, ray tracing enabled. May reduce FPS on demanding games.",
+            "Balanced" => "Good mix of visuals and performance. Recommended for most users.",
+            "Performance" => "Maximum FPS, competitive advantage. Lower visual quality.",
+            _ => "Select a preset"
+        };
+
+        public string SelectedPresetColor => SelectedPreset switch
+        {
+            "Quality" => "#8B5CF6",
+            "Balanced" => "#22C55E",
+            "Performance" => "#F59E0B",
+            _ => "#22C55E"
+        };
+
+        public string SelectedPresetEmoji => SelectedPreset switch
+        {
+            "Quality" => "🎨",
+            "Balanced" => "⚖️",
+            "Performance" => "⚡",
+            _ => "⚡"
+        };
+
+        private void SelectPreset(string preset)
+        {
+            SelectedPreset = preset;
+        }
+
+        private OptimizationProfile GetSelectedOptimizationProfile() => SelectedPreset switch
+        {
+            "Quality" => OptimizationProfile.Quality,
+            "Balanced" => OptimizationProfile.Recommended,
+            "Performance" => OptimizationProfile.Performance,
+            _ => OptimizationProfile.Recommended
+        };
 
         #endregion
 
         #region Commands
 
-        public ICommand AnalyzeHardwareCommand { get; }
-        public ICommand RefreshGamesCommand { get; }
-        public ICommand SelectGameCommand { get; }
-        public ICommand SelectProfileCommand { get; }
-        public ICommand OptimizeGameCommand { get; }
         public ICommand OptimizeAllGamesCommand { get; }
-        public ICommand QuickOptimizeCommand { get; }
-        public ICommand ToggleOptimizationCommand { get; }
-        public ICommand ApplyRecommendationCommand { get; }
-        public ICommand RestoreDefaultsCommand { get; }
-        public ICommand RunBenchmarkCommand { get; }
-        public ICommand ToggleMonitoringCommand { get; }
+        public ICommand OptimizeGameCommand { get; }
+        public ICommand ToggleExpandCommand { get; }
+        public ICommand RefreshGamesCommand { get; }
+        public ICommand ToggleGameModeCommand { get; }
+        public ICommand TogglePowerPlanCommand { get; }
+        public ICommand QuickBoostCommand { get; }
+        public ICommand SelectPresetCommand { get; }
+        public ICommand SelectGamePreviewPresetCommand { get; }
 
         #endregion
 
@@ -229,24 +198,19 @@ namespace OMNIA.ViewModels
             _performanceService = new GamingPerformanceService();
             _optimizationService = new GameOptimizationService();
             _libraryService = new GameLibraryService();
+            _supabaseService = App.SupabaseService;
             _dispatcher = Application.Current.Dispatcher;
 
             // Initialize commands
-            AnalyzeHardwareCommand = new RelayCommand(async _ => await AnalyzeHardware());
+            OptimizeAllGamesCommand = new RelayCommand(async _ => await OptimizeAllGames(), _ => !IsOptimizing && HasGames);
+            OptimizeGameCommand = new RelayCommand(async param => await OptimizeSingleGame(param as GameOptimizationInfo), param => param is GameOptimizationInfo && !IsOptimizing);
+            ToggleExpandCommand = new RelayCommand(param => ToggleGameExpand(param as GameOptimizationInfo));
             RefreshGamesCommand = new RelayCommand(async _ => await LoadGamesForOptimization());
-            SelectGameCommand = new RelayCommand(param => SelectGame(param as GameOptimizationInfo));
-            SelectProfileCommand = new RelayCommand(param => SelectProfile(param));
-            OptimizeGameCommand = new RelayCommand(async _ => await OptimizeSelectedGame(), _ => HasSelectedGame);
-            OptimizeAllGamesCommand = new RelayCommand(async _ => await OptimizeAllGames());
-            QuickOptimizeCommand = new RelayCommand(async _ => await RunQuickOptimization());
-            ToggleOptimizationCommand = new RelayCommand(async param => await ToggleQuickOptimization(param as QuickOptimizationAction));
-            ApplyRecommendationCommand = new RelayCommand(async param => await ApplyRecommendation(param as OptimizationRecommendation));
-            RestoreDefaultsCommand = new RelayCommand(async _ => await RestoreDefaults());
-            RunBenchmarkCommand = new RelayCommand(async _ => await RunBenchmark());
-            ToggleMonitoringCommand = new RelayCommand(_ => IsMonitoringEnabled = !IsMonitoringEnabled);
-
-            // Initialize profile cards
-            InitializeProfileCards();
+            ToggleGameModeCommand = new RelayCommand(_ => ToggleGameMode());
+            TogglePowerPlanCommand = new RelayCommand(_ => TogglePowerPlan());
+            QuickBoostCommand = new RelayCommand(async _ => await RunQuickBoost());
+            SelectPresetCommand = new RelayCommand(param => SelectPreset(param?.ToString() ?? "Balanced"));
+            SelectGamePreviewPresetCommand = new RelayCommand(param => SelectGamePreviewPreset(param));
 
             // Start monitoring timer (every second)
             _monitoringTimer = new Timer(MonitoringCallback, null, Timeout.Infinite, Timeout.Infinite);
@@ -254,7 +218,7 @@ namespace OMNIA.ViewModels
             // Initialize on load
             Task.Run(async () =>
             {
-                await Task.Delay(500);
+                await Task.Delay(300);
                 await Initialize();
             });
         }
@@ -263,7 +227,6 @@ namespace OMNIA.ViewModels
         {
             await AnalyzeHardware();
             await LoadGamesForOptimization();
-            LoadQuickOptimizations();
             StartMonitoring();
         }
 
@@ -271,24 +234,13 @@ namespace OMNIA.ViewModels
 
         private async Task AnalyzeHardware()
         {
-            IsAnalyzingHardware = true;
-            StatusText = "Analyzing your hardware...";
-
             try
             {
                 HardwareProfile = await _optimizationService.AnalyzeHardwareAsync(true);
-                StatusText = $"Hardware analysis complete - {HardwareProfile.TierName} Gaming System";
-
-                // Refresh recommendations based on new hardware profile
-                await UpdateRecommendations();
             }
             catch (Exception ex)
             {
-                StatusText = $"Hardware analysis failed: {ex.Message}";
-            }
-            finally
-            {
-                IsAnalyzingHardware = false;
+                System.Diagnostics.Debug.WriteLine($"Hardware analysis failed: {ex.Message}");
             }
         }
 
@@ -300,7 +252,7 @@ namespace OMNIA.ViewModels
         {
             if (_isMonitoring) return;
             _isMonitoring = true;
-            _monitoringTimer.Change(0, 1000); // Start immediately, repeat every second
+            _monitoringTimer.Change(0, 1000);
         }
 
         private void StopMonitoring()
@@ -309,6 +261,29 @@ namespace OMNIA.ViewModels
             _monitoringTimer.Change(Timeout.Infinite, Timeout.Infinite);
         }
 
+        /// <summary>
+        /// Pauses performance monitoring when the view is not active (tab lifecycle management)
+        /// </summary>
+        public void PauseMonitoring()
+        {
+            StopMonitoring();
+            System.Diagnostics.Debug.WriteLine("PerformanceViewModel: Monitoring paused");
+        }
+
+        /// <summary>
+        /// Resumes performance monitoring when the view becomes active
+        /// </summary>
+        public void ResumeMonitoring()
+        {
+            StartMonitoring();
+            System.Diagnostics.Debug.WriteLine("PerformanceViewModel: Monitoring resumed");
+        }
+
+        /// <summary>
+        /// Gets whether monitoring is currently active
+        /// </summary>
+        public bool IsMonitoringActive => _isMonitoring;
+
         private void MonitoringCallback(object? state)
         {
             if (!_isMonitoring || _isDisposed) return;
@@ -316,20 +291,7 @@ namespace OMNIA.ViewModels
             try
             {
                 var performance = _performanceService.GetCurrentPerformance();
-
-                _dispatcher.Invoke(() =>
-                {
-                    CurrentPerformance = performance;
-
-                    // Update history for graphs (keep last 60 samples = 1 minute)
-                    CpuHistory.Add(performance.CpuUsage);
-                    GpuHistory.Add(performance.GpuUsage);
-                    RamHistory.Add(performance.RamUsage);
-
-                    while (CpuHistory.Count > 60) CpuHistory.RemoveAt(0);
-                    while (GpuHistory.Count > 60) GpuHistory.RemoveAt(0);
-                    while (RamHistory.Count > 60) RamHistory.RemoveAt(0);
-                });
+                _dispatcher.Invoke(() => CurrentPerformance = performance);
             }
             catch (Exception ex)
             {
@@ -339,12 +301,10 @@ namespace OMNIA.ViewModels
 
         #endregion
 
-        #region Game Optimization
+        #region Game Loading
 
         private async Task LoadGamesForOptimization()
         {
-            StatusText = "Loading games from library...";
-
             try
             {
                 var games = _libraryService.GetAllGames();
@@ -352,9 +312,40 @@ namespace OMNIA.ViewModels
 
                 var optimizations = new List<GameOptimizationInfo>();
 
+                // Fetch user's previously applied optimizations
+                var userOptimizations = new List<UserGameOptimization>();
+                try
+                {
+                    userOptimizations = await _supabaseService.GetUserGameOptimizationsAsync();
+                }
+                catch { }
+
                 foreach (var game in games.Where(g => !string.IsNullOrEmpty(g.InstallPath)))
                 {
                     var opt = _optimizationService.GenerateOptimalSettings(game, hardware);
+                    await EnrichWithBackendProfile(opt, game, userOptimizations);
+
+                    // Load cover image from game's CoverImagePath
+                    opt.CoverImagePath = game.CoverImagePath ?? string.Empty;
+                    if (!string.IsNullOrEmpty(game.CoverImagePath) && File.Exists(game.CoverImagePath))
+                    {
+                        try
+                        {
+                            var bitmap = new BitmapImage();
+                            bitmap.BeginInit();
+                            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                            bitmap.UriSource = new Uri(game.CoverImagePath, UriKind.Absolute);
+                            bitmap.DecodePixelWidth = 200;
+                            bitmap.EndInit();
+                            bitmap.Freeze();
+                            opt.CoverImage = bitmap;
+                        }
+                        catch (Exception imgEx)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"Failed to load image for {game.Name}: {imgEx.Message}");
+                        }
+                    }
+
                     optimizations.Add(opt);
                 }
 
@@ -362,399 +353,299 @@ namespace OMNIA.ViewModels
                 {
                     GamesForOptimization = new ObservableCollection<GameOptimizationInfo>(
                         optimizations.OrderBy(g => g.GameName));
-
-                    StatusText = $"Found {GamesForOptimization.Count} games ready for optimization";
                 });
             }
             catch (Exception ex)
             {
-                StatusText = $"Failed to load games: {ex.Message}";
+                System.Diagnostics.Debug.WriteLine($"Failed to load games: {ex.Message}");
             }
         }
 
-        private void FilterGames()
+        private async Task EnrichWithBackendProfile(GameOptimizationInfo opt, GameInfo game, List<UserGameOptimization> userOptimizations)
         {
-            // Filter is applied through binding with CollectionViewSource
-            // This triggers the filter to be re-evaluated
-            OnPropertyChanged(nameof(GamesForOptimization));
-        }
-
-        private void SelectGame(GameOptimizationInfo? game)
-        {
-            SelectedGame = game;
-            if (game != null)
-            {
-                StatusText = $"Selected: {game.GameName}";
-            }
-        }
-
-        private void SelectProfile(object? param)
-        {
-            if (param is OptimizationProfile profile)
-            {
-                SelectedProfile = profile;
-            }
-            else if (param is string profileName && Enum.TryParse<OptimizationProfile>(profileName, out var parsed))
-            {
-                SelectedProfile = parsed;
-            }
-
-            UpdateProfileCards();
-        }
-
-        private void InitializeProfileCards()
-        {
-            ProfileCards = new ObservableCollection<OptimizationProfileCard>
-            {
-                new()
-                {
-                    Profile = OptimizationProfile.Performance,
-                    Name = "Performance",
-                    Description = "Maximum FPS for competitive gaming. Lower visual quality, higher frame rates.",
-                    Icon = "⚡",
-                    Color = "#F44336",
-                    IsSelected = false
-                },
-                new()
-                {
-                    Profile = OptimizationProfile.Balanced,
-                    Name = "Balanced",
-                    Description = "Sweet spot between performance and visuals. Great for most gamers.",
-                    Icon = "⚖️",
-                    Color = "#2196F3",
-                    IsSelected = false
-                },
-                new()
-                {
-                    Profile = OptimizationProfile.Quality,
-                    Name = "Quality",
-                    Description = "Best visual experience. Higher quality settings, lower frame rates.",
-                    Icon = "✨",
-                    Color = "#9C27B0",
-                    IsSelected = false
-                },
-                new()
-                {
-                    Profile = OptimizationProfile.Recommended,
-                    Name = "OMNIA Recommended",
-                    Description = "AI-optimized settings based on your hardware. Best of both worlds.",
-                    Icon = "🎯",
-                    Color = "#4CAF50",
-                    IsSelected = true
-                }
-            };
-        }
-
-        private void UpdateProfileCards()
-        {
-            foreach (var card in ProfileCards)
-            {
-                card.IsSelected = card.Profile == SelectedProfile;
-
-                // Update estimated FPS if we have a selected game
-                if (SelectedGame != null)
-                {
-                    card.EstimatedFps = card.Profile switch
-                    {
-                        OptimizationProfile.Performance => SelectedGame.EstimatedFpsPerformance,
-                        OptimizationProfile.Balanced => SelectedGame.EstimatedFpsBalanced,
-                        OptimizationProfile.Quality => SelectedGame.EstimatedFpsQuality,
-                        OptimizationProfile.Recommended => SelectedGame.EstimatedFpsRecommended,
-                        _ => 60
-                    };
-
-                    card.QualityLevel = card.Profile switch
-                    {
-                        OptimizationProfile.Performance => "Low-Medium",
-                        OptimizationProfile.Balanced => "Medium-High",
-                        OptimizationProfile.Quality => "High-Ultra",
-                        OptimizationProfile.Recommended => GetRecommendedQualityLevel(),
-                        _ => "Medium"
-                    };
-                }
-            }
-        }
-
-        private string GetRecommendedQualityLevel()
-        {
-            if (HardwareProfile == null) return "Medium";
-            return HardwareProfile.Tier switch
-            {
-                HardwareTier.Ultra => "Ultra",
-                HardwareTier.High => "High-Ultra",
-                HardwareTier.Medium => "Medium-High",
-                HardwareTier.Low => "Low-Medium",
-                _ => "Medium"
-            };
-        }
-
-        private async Task OptimizeSelectedGame()
-        {
-            if (SelectedGame == null) return;
-
-            IsOptimizing = true;
-            OptimizationStatus = $"Optimizing {SelectedGame.GameName}...";
-            StatusText = OptimizationStatus;
-            SelectedGame.IsOptimizing = true;
-
             try
             {
-                var result = await _optimizationService.ApplyOptimizationAsync(SelectedGame, SelectedProfile);
+                GameOptimizationProfile? backendProfile = null;
 
-                if (result.Success)
+                if (int.TryParse(game.AppId, out var steamAppId))
                 {
-                    OptimizationStatus = result.Message;
-                    StatusText = $"✓ {SelectedGame.GameName} optimized with {SelectedProfile} settings";
-
-                    // Show success message with details
-                    var message = $"Successfully optimized {SelectedGame.GameName}!\n\n" +
-                                 $"Profile: {SelectedProfile}\n" +
-                                 $"Settings changed: {result.SettingsChanged}\n" +
-                                 (result.BackupPath != null ? $"Backup saved to: {result.BackupPath}\n" : "") +
-                                 $"\nThe game will use these settings next time you play.";
-
-                    MessageBox.Show(message, "Optimization Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+                    backendProfile = await _supabaseService.GetGameOptimizationProfileAsync(steamAppId);
                 }
-                else
-                {
-                    OptimizationStatus = result.Message;
-                    StatusText = $"⚠ Optimization info: {result.Message}";
 
-                    // Show recommendations if we couldn't auto-apply
-                    if (result.Changes.Any())
+                if (backendProfile == null && !string.IsNullOrEmpty(game.Name))
+                {
+                    backendProfile = await _supabaseService.GetGameOptimizationProfileByNameAsync(game.Name);
+                }
+
+                if (backendProfile != null)
+                {
+                    opt.HasVerifiedProfile = true;
+                    opt.BackendProfileId = backendProfile.Id;
+
+                    if (!string.IsNullOrEmpty(backendProfile.ConfigFilePath))
                     {
-                        var recommendations = string.Join("\n", result.Changes.Select(c => $"• {c.SettingName}: {c.NewValue}"));
-                        MessageBox.Show(
-                            $"Recommended settings for {SelectedGame.GameName}:\n\n{recommendations}\n\nApply these settings in the game's graphics menu.",
-                            "Recommended Settings",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Information);
+                        opt.ConfigFilePath = Environment.ExpandEnvironmentVariables(backendProfile.ConfigFilePath);
+                        opt.ConfigFileType = backendProfile.ConfigFormat ?? "ini";
+                        opt.HasKnownConfig = true;
                     }
+
+                    if (!string.IsNullOrEmpty(backendProfile.LaunchOptions))
+                    {
+                        opt.RecommendedLaunchOptions = backendProfile.LaunchOptions;
+                    }
+
+                    if (backendProfile.TargetFpsUltra > 0)
+                        opt.EstimatedFpsRecommended = backendProfile.TargetFpsUltra;
+                }
+
+                var userOpt = userOptimizations.FirstOrDefault(u => u.ProfileId == opt.BackendProfileId);
+                if (userOpt != null && userOpt.IsActive)
+                {
+                    opt.IsOptimized = true;
+                    opt.LastOptimized = userOpt.AppliedAt;
                 }
             }
-            catch (Exception ex)
-            {
-                OptimizationStatus = $"Error: {ex.Message}";
-                StatusText = $"✗ Failed to optimize {SelectedGame.GameName}";
-            }
-            finally
-            {
-                SelectedGame.IsOptimizing = false;
-                IsOptimizing = false;
-            }
+            catch { }
         }
+
+        #endregion
+
+        #region One-Click Optimization
 
         private async Task OptimizeAllGames()
         {
             if (!GamesForOptimization.Any()) return;
 
-            var result = MessageBox.Show(
-                $"This will optimize {GamesForOptimization.Count} games with the {SelectedProfile} profile.\n\nContinue?",
-                "Optimize All Games",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
-
-            if (result != MessageBoxResult.Yes) return;
-
             IsOptimizing = true;
+            int total = GamesForOptimization.Count;
+            int current = 0;
             int optimized = 0;
-            int failed = 0;
 
-            foreach (var game in GamesForOptimization)
+            try
             {
-                StatusText = $"Optimizing {game.GameName}... ({optimized + failed + 1}/{GamesForOptimization.Count})";
-                game.IsOptimizing = true;
+                // First, enable system optimizations
+                var presetName = SelectedPreset.ToLower();
+                OptimizationProgress = $"Applying {SelectedPreset} preset...";
+                OptimizationProgressPercent = 5;
 
-                try
+                _performanceService.SetGameMode(true);
+                _performanceService.SetHighPerformancePlan();
+
+                // Optimize each game
+                foreach (var game in GamesForOptimization)
                 {
-                    var optResult = await _optimizationService.ApplyOptimizationAsync(game, SelectedProfile);
-                    if (optResult.Success) optimized++;
-                    else failed++;
+                    current++;
+                    OptimizationProgress = $"Optimizing {game.GameName}...";
+                    OptimizationProgressPercent = 10 + (int)((current / (double)total) * 85);
+
+                    try
+                    {
+                        var selectedProfile = GetSelectedOptimizationProfile();
+                        var result = await _optimizationService.ApplyOptimizationAsync(game, selectedProfile);
+
+                        if (result.Success || result.Changes.Any())
+                        {
+                            game.IsOptimized = true;
+                            game.LastOptimized = DateTime.Now;
+                            optimized++;
+
+                            // Record to backend
+                            if (!string.IsNullOrEmpty(game.BackendProfileId))
+                            {
+                                try
+                                {
+                                    await _supabaseService.RecordGameOptimizationAsync(
+                                        game.BackendProfileId, presetName, null);
+                                }
+                                catch { }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Failed to optimize {game.GameName}: {ex.Message}");
+                    }
+
+                    // Small delay for UI feedback
+                    await Task.Delay(100);
                 }
-                catch
+
+                OptimizationProgress = "Complete!";
+                OptimizationProgressPercent = 100;
+
+                // Update UI
+                _dispatcher.Invoke(() => OnPropertyChanged(nameof(OptimizedGamesText)));
+
+                // Show completion message
+                await Task.Delay(500);
+
+                _dispatcher.Invoke(() =>
                 {
-                    failed++;
-                }
-                finally
-                {
-                    game.IsOptimizing = false;
-                }
+                    var message = optimized == total
+                        ? $"All {optimized} games optimized with {SelectedPreset} preset!"
+                        : $"{optimized} of {total} games optimized ({SelectedPreset} preset). Some games may need manual configuration.";
+
+                    MessageBox.Show(message, "Optimization Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+                });
             }
-
-            IsOptimizing = false;
-            StatusText = $"Optimization complete: {optimized} optimized, {failed} need manual configuration";
-
-            MessageBox.Show(
-                $"Batch optimization complete!\n\n✓ {optimized} games optimized\n⚠ {failed} games need manual configuration",
-                "Batch Optimization Complete",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            finally
+            {
+                IsOptimizing = false;
+                OptimizationProgress = string.Empty;
+                OptimizationProgressPercent = 0;
+            }
         }
 
-        private async Task RestoreDefaults()
+        private async Task OptimizeSingleGame(GameOptimizationInfo? game)
         {
-            if (SelectedGame == null) return;
+            if (game == null) return;
 
-            var result = MessageBox.Show(
-                $"Restore {SelectedGame.GameName} to default settings?\n\nThis will remove all OMNIA optimizations.",
-                "Restore Defaults",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
+            game.IsOptimizing = true;
 
-            if (result != MessageBoxResult.Yes) return;
-
-            var success = await _optimizationService.RestoreBackupAsync(SelectedGame.GameName);
-            if (success)
+            try
             {
-                SelectedGame.IsOptimized = false;
-                SelectedGame.AppliedSettings = null;
-                StatusText = $"Restored {SelectedGame.GameName} to default settings";
+                var selectedProfile = GetSelectedOptimizationProfile();
+                var result = await _optimizationService.ApplyOptimizationAsync(game, selectedProfile);
+
+                if (result.Success || result.Changes.Any())
+                {
+                    game.IsOptimized = true;
+                    game.LastOptimized = DateTime.Now;
+                    game.CurrentProfile = selectedProfile;
+
+                    // Record to backend
+                    if (!string.IsNullOrEmpty(game.BackendProfileId))
+                    {
+                        try
+                        {
+                            await _supabaseService.RecordGameOptimizationAsync(
+                                game.BackendProfileId, SelectedPreset.ToLower(), null);
+                        }
+                        catch { }
+                    }
+
+                    _dispatcher.Invoke(() =>
+                    {
+                        OnPropertyChanged(nameof(OptimizedGamesText));
+                        MessageBox.Show($"{game.GameName} optimized with {SelectedPreset} preset!",
+                            "Optimization Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+                    });
+                }
+                else
+                {
+                    _dispatcher.Invoke(() =>
+                    {
+                        MessageBox.Show($"Could not optimize {game.GameName}. Config file may not be accessible.",
+                            "Optimization Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    });
+                }
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("No backup found or restore failed.", "Restore Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
+                System.Diagnostics.Debug.WriteLine($"Error optimizing {game.GameName}: {ex.Message}");
+            }
+            finally
+            {
+                game.IsOptimizing = false;
+            }
+        }
+
+        private void ToggleGameExpand(GameOptimizationInfo? game)
+        {
+            if (game == null) return;
+
+            // Collapse all other games when expanding one
+            if (!game.IsExpanded)
+            {
+                foreach (var g in GamesForOptimization)
+                {
+                    if (g != game) g.IsExpanded = false;
+                }
+            }
+
+            game.IsExpanded = !game.IsExpanded;
+        }
+
+        private void SelectGamePreviewPreset(object? param)
+        {
+            if (param is object[] args && args.Length == 2)
+            {
+                var game = args[0] as GameOptimizationInfo;
+                var preset = args[1]?.ToString();
+                if (game != null && !string.IsNullOrEmpty(preset))
+                {
+                    game.SelectedPreviewPreset = preset;
+                }
             }
         }
 
         #endregion
 
-        #region Quick Optimizations
+        #region Quick Actions
 
-        private void LoadQuickOptimizations()
+        private void ToggleGameMode()
         {
-            var optimizations = _optimizationService.GetQuickOptimizations();
+            var newState = !CurrentPerformance.IsGameModeEnabled;
+            _performanceService.SetGameMode(newState);
 
-            foreach (var opt in optimizations)
-            {
-                // Check current status
-                if (opt.CheckStatus != null)
-                {
-                    opt.IsEnabled = opt.CheckStatus();
-                }
-            }
-
-            _dispatcher.Invoke(() =>
-            {
-                QuickOptimizations = new ObservableCollection<QuickOptimizationAction>(optimizations);
-            });
+            // Force refresh
+            var performance = _performanceService.GetCurrentPerformance();
+            _dispatcher.Invoke(() => CurrentPerformance = performance);
         }
 
-        private async Task ToggleQuickOptimization(QuickOptimizationAction? action)
+        private void TogglePowerPlan()
         {
-            if (action == null) return;
-
-            action.IsApplying = true;
-
-            await Task.Run(() =>
+            if (CurrentPerformance.IsHighPerformance)
             {
+                // Switch to balanced
                 try
                 {
-                    if (action.IsEnabled && action.DisableAction != null)
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
                     {
-                        action.DisableAction();
-                        action.IsEnabled = false;
-                    }
-                    else if (!action.IsEnabled && action.EnableAction != null)
-                    {
-                        action.EnableAction();
-                        action.IsEnabled = true;
-                    }
+                        FileName = "powercfg",
+                        Arguments = "/setactive 381b4222-f694-41f0-9685-ff5bb260df2e",
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    })?.WaitForExit();
                 }
-                catch (Exception ex)
-                {
-                    _dispatcher.Invoke(() =>
-                    {
-                        StatusText = $"Failed to toggle {action.Name}: {ex.Message}";
-                    });
-                }
-            });
+                catch { }
+            }
+            else
+            {
+                _performanceService.SetHighPerformancePlan();
+            }
 
-            action.IsApplying = false;
-            StatusText = $"{action.Name} {(action.IsEnabled ? "enabled" : "disabled")}";
+            // Force refresh
+            var performance = _performanceService.GetCurrentPerformance();
+            _dispatcher.Invoke(() => CurrentPerformance = performance);
         }
 
-        private async Task RunQuickOptimization()
+        private async Task RunQuickBoost()
         {
-            IsRunningQuickOptimize = true;
-            StatusText = "Running quick optimization...";
-
             try
             {
                 var result = await _performanceService.RunQuickOptimization();
 
-                StatusText = result.Message;
-
-                var details = $"Quick Optimization Results:\n\n" +
-                             $"• {result.OptimizationsApplied} optimizations applied\n" +
-                             $"• {result.ProcessesClosed} background processes closed\n" +
-                             $"• {result.MemoryFreedFormatted}\n" +
-                             $"• Estimated performance gain: +{result.EstimatedPerformanceGain}%\n\n" +
-                             "Actions taken:\n" + string.Join("\n", result.Actions.Select(a => $"• {a}"));
-
-                MessageBox.Show(details, "Quick Optimization Complete", MessageBoxButton.OK, MessageBoxImage.Information);
-
-                // Refresh quick optimizations status
-                LoadQuickOptimizations();
-
-                // Refresh recommendations
-                await UpdateRecommendations();
+                _dispatcher.Invoke(() =>
+                {
+                    MessageBox.Show(
+                        $"Quick Boost Complete!\n\n" +
+                        $"• {result.OptimizationsApplied} optimizations applied\n" +
+                        $"• {result.ProcessesClosed} background apps closed\n" +
+                        $"• {result.MemoryFreedFormatted} freed\n" +
+                        $"• Est. +{result.EstimatedPerformanceGain}% performance",
+                        "Quick Boost",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                });
             }
             catch (Exception ex)
             {
-                StatusText = $"Quick optimization failed: {ex.Message}";
-            }
-            finally
-            {
-                IsRunningQuickOptimize = false;
-            }
-        }
-
-        private async Task UpdateRecommendations()
-        {
-            await Task.Run(() =>
-            {
-                var recs = _performanceService.GetRecommendations(CurrentPerformance);
-
                 _dispatcher.Invoke(() =>
                 {
-                    Recommendations = new ObservableCollection<OptimizationRecommendation>(recs);
+                    MessageBox.Show($"Quick Boost failed: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 });
-            });
-        }
-
-        private async Task ApplyRecommendation(OptimizationRecommendation? recommendation)
-        {
-            if (recommendation == null || recommendation.ApplyAction == null) return;
-
-            recommendation.IsApplying = true;
-
-            await Task.Run(() =>
-            {
-                try
-                {
-                    recommendation.ApplyAction();
-                    recommendation.IsApplied = true;
-                }
-                catch (Exception ex)
-                {
-                    _dispatcher.Invoke(() =>
-                    {
-                        StatusText = $"Failed to apply: {ex.Message}";
-                    });
-                }
-            });
-
-            recommendation.IsApplying = false;
-            StatusText = $"Applied: {recommendation.Title}";
-
-            // Refresh recommendations
-            await UpdateRecommendations();
-        }
-
-        private async Task RunBenchmark()
-        {
-            StatusText = "Benchmark feature coming soon!";
-            await Task.CompletedTask;
+            }
         }
 
         #endregion

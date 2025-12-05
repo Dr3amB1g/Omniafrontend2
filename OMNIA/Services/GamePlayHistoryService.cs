@@ -8,24 +8,50 @@ using OMNIA.Models;
 namespace OMNIA.Services
 {
     /// <summary>
-    /// Tracks games launched through OMNIA to provide accurate "Recently Played" data
+    /// Session data for a single play session
+    /// </summary>
+    public class GameSession
+    {
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get; set; }
+        public int DurationMinutes { get; set; }
+    }
+
+    /// <summary>
+    /// Complete play data for a game
+    /// </summary>
+    public class GamePlayData
+    {
+        public string GameId { get; set; } = string.Empty;
+        public string GameName { get; set; } = string.Empty;
+        public DateTime LastPlayed { get; set; }
+        public int TotalPlaytimeMinutes { get; set; }
+        public int SessionCount { get; set; }
+        public List<GameSession> RecentSessions { get; set; } = new();
+    }
+
+    /// <summary>
+    /// Tracks games launched through OMNIA with actual playtime data
     /// </summary>
     public class GamePlayHistoryService
     {
         private readonly string _historyFilePath;
-        private Dictionary<string, DateTime> _playHistory;
+        private readonly string _playtimeFilePath;
+        private Dictionary<string, DateTime> _playHistory = new();
+        private Dictionary<string, GamePlayData> _playtimeData = new();
 
         public GamePlayHistoryService()
         {
-            // Store history in AppData
             var appDataPath = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "OMNIA"
             );
             Directory.CreateDirectory(appDataPath);
             _historyFilePath = Path.Combine(appDataPath, "play_history.json");
+            _playtimeFilePath = Path.Combine(appDataPath, "playtime_data.json");
 
             LoadHistory();
+            LoadPlaytimeData();
         }
 
         private void LoadHistory()
@@ -53,24 +79,121 @@ namespace OMNIA.Services
         {
             try
             {
-                var json = JsonSerializer.Serialize(_playHistory, new JsonSerializerOptions
-                {
-                    WriteIndented = true
-                });
+                var json = JsonSerializer.Serialize(_playHistory, new JsonSerializerOptions { WriteIndented = true });
                 File.WriteAllText(_historyFilePath, json);
             }
             catch { }
         }
 
+        private void LoadPlaytimeData()
+        {
+            try
+            {
+                if (File.Exists(_playtimeFilePath))
+                {
+                    var json = File.ReadAllText(_playtimeFilePath);
+                    _playtimeData = JsonSerializer.Deserialize<Dictionary<string, GamePlayData>>(json)
+                                   ?? new Dictionary<string, GamePlayData>();
+                }
+                else
+                {
+                    _playtimeData = new Dictionary<string, GamePlayData>();
+                }
+            }
+            catch
+            {
+                _playtimeData = new Dictionary<string, GamePlayData>();
+            }
+        }
+
+        private void SavePlaytimeData()
+        {
+            try
+            {
+                var json = JsonSerializer.Serialize(_playtimeData, new JsonSerializerOptions { WriteIndented = true });
+                File.WriteAllText(_playtimeFilePath, json);
+            }
+            catch { }
+        }
+
         /// <summary>
-        /// Record that a game was launched
+        /// Record that a game was launched (legacy - updates last played time)
         /// </summary>
         public void RecordGameLaunch(string gameId, string gameName)
         {
-            // Use a composite key of launcher + name/appid
-            var key = gameId;
-            _playHistory[key] = DateTime.Now;
+            _playHistory[gameId] = DateTime.Now;
             SaveHistory();
+        }
+
+        /// <summary>
+        /// Record a complete game session with duration
+        /// </summary>
+        public void RecordGameSession(string gameId, string gameName, DateTime startTime, DateTime endTime)
+        {
+            var durationMinutes = (int)(endTime - startTime).TotalMinutes;
+            if (durationMinutes < 1) durationMinutes = 1; // Minimum 1 minute
+
+            // Update legacy history
+            _playHistory[gameId] = endTime;
+            SaveHistory();
+
+            // Update playtime data
+            if (!_playtimeData.TryGetValue(gameId, out var playData))
+            {
+                playData = new GamePlayData { GameId = gameId, GameName = gameName };
+                _playtimeData[gameId] = playData;
+            }
+
+            playData.LastPlayed = endTime;
+            playData.TotalPlaytimeMinutes += durationMinutes;
+            playData.SessionCount++;
+
+            // Store last 10 sessions
+            playData.RecentSessions.Insert(0, new GameSession
+            {
+                StartTime = startTime,
+                EndTime = endTime,
+                DurationMinutes = durationMinutes
+            });
+            if (playData.RecentSessions.Count > 10)
+                playData.RecentSessions.RemoveAt(playData.RecentSessions.Count - 1);
+
+            SavePlaytimeData();
+        }
+
+        /// <summary>
+        /// Get total playtime across all games in hours
+        /// </summary>
+        public double GetTotalPlaytimeHours()
+        {
+            return _playtimeData.Values.Sum(p => p.TotalPlaytimeMinutes) / 60.0;
+        }
+
+        /// <summary>
+        /// Get playtime for a specific game in hours
+        /// </summary>
+        public double GetGamePlaytimeHours(string gameId)
+        {
+            return _playtimeData.TryGetValue(gameId, out var data) ? data.TotalPlaytimeMinutes / 60.0 : 0;
+        }
+
+        /// <summary>
+        /// Get total session count in the last N days
+        /// </summary>
+        public int GetSessionCountInLastDays(int days)
+        {
+            var cutoff = DateTime.Now.AddDays(-days);
+            return _playtimeData.Values
+                .SelectMany(p => p.RecentSessions)
+                .Count(s => s.EndTime >= cutoff);
+        }
+
+        /// <summary>
+        /// Get playtime data for a game
+        /// </summary>
+        public GamePlayData? GetPlayData(string gameId)
+        {
+            return _playtimeData.TryGetValue(gameId, out var data) ? data : null;
         }
 
         /// <summary>
@@ -79,9 +202,7 @@ namespace OMNIA.Services
         public DateTime? GetLastPlayed(string gameId)
         {
             if (_playHistory.TryGetValue(gameId, out DateTime lastPlayed))
-            {
                 return lastPlayed;
-            }
             return null;
         }
 
@@ -113,7 +234,9 @@ namespace OMNIA.Services
         public void ClearHistory()
         {
             _playHistory.Clear();
+            _playtimeData.Clear();
             SaveHistory();
+            SavePlaytimeData();
         }
 
         /// <summary>
@@ -121,11 +244,8 @@ namespace OMNIA.Services
         /// </summary>
         public static string GetGameKey(GameInfo game)
         {
-            // Use AppId if available (Steam, Epic, etc.), otherwise use name + launcher
             if (!string.IsNullOrEmpty(game.AppId))
-            {
                 return $"{game.Launcher}:{game.AppId}";
-            }
             return $"{game.Launcher}:{game.Name}";
         }
     }

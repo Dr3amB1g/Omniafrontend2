@@ -68,7 +68,6 @@ namespace OMNIA.Models
     public class StartupProgram : INotifyPropertyChanged
     {
         private bool _isEnabled;
-        private bool _isUpdatingFromUI = false;
 
         public string Name { get; set; } = string.Empty;
         public string Publisher { get; set; } = string.Empty;

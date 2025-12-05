@@ -224,12 +224,20 @@ namespace OMNIA.Services
             }
 
             // Remove duplicates and filter out excluded devices
-            return accessories
+            var result = accessories
                 .Where(a => !IsExcludedDevice(a))
                 .DistinctBy(a => NormalizeDeviceId(a.DeviceId))
                 .OrderBy(a => a.Type)
                 .ThenBy(a => a.Name)
                 .ToList();
+
+            // Populate VID/PID for backend catalog lookup
+            foreach (var accessory in result)
+            {
+                PopulateVidPid(accessory);
+            }
+
+            return result;
         }
 
         private string ExtractVidPid(string deviceId)
@@ -240,6 +248,30 @@ namespace OMNIA.Services
                 System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
             return match.Success ? $"{match.Groups[1].Value}_{match.Groups[2].Value}" : "";
+        }
+
+        /// <summary>
+        /// Extract separate VID and PID from device ID for backend catalog lookup
+        /// </summary>
+        private (string? vid, string? pid) ExtractVidPidSeparate(string deviceId)
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(
+                deviceId, @"VID_([0-9A-Fa-f]{4}).*PID_([0-9A-Fa-f]{4})",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+            return match.Success
+                ? (match.Groups[1].Value.ToUpper(), match.Groups[2].Value.ToUpper())
+                : (null, null);
+        }
+
+        /// <summary>
+        /// Populate VID/PID fields in AccessoryInfo for backend enrichment
+        /// </summary>
+        private void PopulateVidPid(AccessoryInfo accessory)
+        {
+            var (vid, pid) = ExtractVidPidSeparate(accessory.DeviceId);
+            accessory.VendorId = vid;
+            accessory.ProductId = pid;
         }
 
         private string NormalizeDeviceId(string deviceId)

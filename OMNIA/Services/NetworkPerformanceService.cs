@@ -9,7 +9,7 @@ namespace OMNIA.Services
 {
     public class NetworkPerformanceService
     {
-        private NetworkInterface _activeAdapter;
+        private NetworkInterface? _activeAdapter;
         private long _lastBytesSent;
         private long _lastBytesReceived;
         private DateTime _lastCheck;

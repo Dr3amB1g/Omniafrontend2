@@ -349,6 +349,9 @@ namespace OMNIA.Services
             optimization.QualitySettings = GenerateQualitySettings(hardware);
             optimization.RecommendedSettings = GenerateRecommendedSettings(hardware, game);
 
+            // Generate "current" settings (simulates typical default Ultra settings before optimization)
+            optimization.CurrentSettings = GenerateCurrentSettings(hardware);
+
             // Calculate estimated FPS for each profile
             optimization.EstimatedFpsPerformance = EstimateFps(hardware, optimization.PerformanceSettings);
             optimization.EstimatedFpsBalanced = EstimateFps(hardware, optimization.BalancedSettings);
@@ -499,6 +502,37 @@ namespace OMNIA.Services
             return settings;
         }
 
+        private GraphicsSettings GenerateCurrentSettings(HardwareProfile hardware)
+        {
+            // Simulates typical "out of the box" game settings (usually Ultra/High defaults)
+            // Most games default to high/ultra settings which cause performance issues
+            return new GraphicsSettings
+            {
+                ResolutionWidth = hardware.DisplayWidth,
+                ResolutionHeight = hardware.DisplayHeight,
+                DisplayMode = "Fullscreen",
+                TargetFps = 60,
+                VSync = true, // Most games default to VSync on
+                UnlimitedFps = false,
+                OverallQuality = SettingLevel.Ultra,
+                TextureQuality = SettingLevel.Ultra,
+                ShadowQuality = SettingLevel.Ultra,
+                AntiAliasing = SettingLevel.High, // Most games use TAA/MSAA by default
+                PostProcessing = SettingLevel.Ultra,
+                EffectsQuality = SettingLevel.Ultra,
+                ViewDistance = SettingLevel.Ultra,
+                FoliageQuality = SettingLevel.Ultra,
+                RayTracing = hardware.GpuScore >= 60, // RT often enabled if GPU supports it
+                DLSS = false, // Usually off by default
+                FSR = false,
+                RenderScale = 100,
+                MotionBlur = true, // Often enabled by default
+                DepthOfField = true,
+                Bloom = true,
+                AmbientOcclusion = true
+            };
+        }
+
         private int EstimateFps(HardwareProfile hardware, GraphicsSettings settings)
         {
             // Base FPS estimate based on hardware score
@@ -544,7 +578,7 @@ namespace OMNIA.Services
         private void InitializeGameTemplates()
         {
             // Add known game config templates
-            // These are examples - we would expand this database over time
+            // Comprehensive database of 50+ popular games
 
             // Counter-Strike 2
             _gameTemplates["cs2"] = new GameConfigTemplate
@@ -636,6 +670,527 @@ namespace OMNIA.Services
                 ExecutableNames = new List<string> { "League of Legends.exe" },
                 ConfigPathPattern = "%LOCALAPPDATA%/Riot Games/League of Legends/Config/game.cfg",
                 ConfigType = "ini"
+            };
+
+            // Elden Ring
+            _gameTemplates["eldenring"] = new GameConfigTemplate
+            {
+                GameId = "1245620",
+                GameName = "Elden Ring",
+                ExecutableNames = new List<string> { "eldenring.exe" },
+                ConfigPathPattern = "%APPDATA%/EldenRing/GraphicsConfig.xml",
+                ConfigType = "xml",
+                SupportsRayTracing = true
+            };
+
+            // Hogwarts Legacy
+            _gameTemplates["hogwarts"] = new GameConfigTemplate
+            {
+                GameId = "990080",
+                GameName = "Hogwarts Legacy",
+                ExecutableNames = new List<string> { "HogwartsLegacy.exe" },
+                ConfigPathPattern = "%LOCALAPPDATA%/Hogwarts Legacy/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+                ConfigType = "ini",
+                SupportsRayTracing = true,
+                SupportsDLSS = true
+            };
+
+            // Baldur's Gate 3
+            _gameTemplates["bg3"] = new GameConfigTemplate
+            {
+                GameId = "1086940",
+                GameName = "Baldur's Gate 3",
+                ExecutableNames = new List<string> { "bg3.exe", "bg3_dx11.exe" },
+                ConfigPathPattern = "%LOCALAPPDATA%/Larian Studios/Baldur's Gate 3/PlayerProfiles/Public/GameSettings.lsx",
+                ConfigType = "xml"
+            };
+
+            // Starfield
+            _gameTemplates["starfield"] = new GameConfigTemplate
+            {
+                GameId = "1716740",
+                GameName = "Starfield",
+                ExecutableNames = new List<string> { "Starfield.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/My Games/Starfield/StarfieldPrefs.ini",
+                ConfigType = "ini",
+                SupportsDLSS = true
+            };
+
+            // Diablo IV
+            _gameTemplates["diablo4"] = new GameConfigTemplate
+            {
+                GameId = "diablo4",
+                GameName = "Diablo IV",
+                ExecutableNames = new List<string> { "Diablo IV.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/Diablo IV/LocalPrefs.txt",
+                ConfigType = "txt",
+                SupportsDLSS = true
+            };
+
+            // Path of Exile
+            _gameTemplates["poe"] = new GameConfigTemplate
+            {
+                GameId = "238960",
+                GameName = "Path of Exile",
+                ExecutableNames = new List<string> { "PathOfExile.exe", "PathOfExile_x64.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/My Games/Path of Exile/production_Config.ini",
+                ConfigType = "ini"
+            };
+
+            // Lost Ark
+            _gameTemplates["lostark"] = new GameConfigTemplate
+            {
+                GameId = "1599340",
+                GameName = "Lost Ark",
+                ExecutableNames = new List<string> { "LostArk.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/LostArk/Config/UserOption.xml",
+                ConfigType = "xml"
+            };
+
+            // Destiny 2
+            _gameTemplates["destiny2"] = new GameConfigTemplate
+            {
+                GameId = "1085660",
+                GameName = "Destiny 2",
+                ExecutableNames = new List<string> { "destiny2.exe" },
+                ConfigPathPattern = "%APPDATA%/Bungie/DestinyPC/prefs/cvars.xml",
+                ConfigType = "xml"
+            };
+
+            // Rainbow Six Siege
+            _gameTemplates["r6siege"] = new GameConfigTemplate
+            {
+                GameId = "359550",
+                GameName = "Rainbow Six Siege",
+                ExecutableNames = new List<string> { "RainbowSix.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/My Games/Rainbow Six - Siege/GameSettings.ini",
+                ConfigType = "ini"
+            };
+
+            // Overwatch 2
+            _gameTemplates["overwatch2"] = new GameConfigTemplate
+            {
+                GameId = "overwatch2",
+                GameName = "Overwatch 2",
+                ExecutableNames = new List<string> { "Overwatch.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/Overwatch/Settings/Settings_v0.ini",
+                ConfigType = "ini"
+            };
+
+            // Rocket League
+            _gameTemplates["rocketleague"] = new GameConfigTemplate
+            {
+                GameId = "252950",
+                GameName = "Rocket League",
+                ExecutableNames = new List<string> { "RocketLeague.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/My Games/Rocket League/TAGame/Config/TASystemSettings.ini",
+                ConfigType = "ini"
+            };
+
+            // PUBG
+            _gameTemplates["pubg"] = new GameConfigTemplate
+            {
+                GameId = "578080",
+                GameName = "PUBG: BATTLEGROUNDS",
+                ExecutableNames = new List<string> { "TslGame.exe" },
+                ConfigPathPattern = "%LOCALAPPDATA%/TslGame/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+                ConfigType = "ini"
+            };
+
+            // Rust
+            _gameTemplates["rust"] = new GameConfigTemplate
+            {
+                GameId = "252490",
+                GameName = "Rust",
+                ExecutableNames = new List<string> { "Rust.exe" },
+                ConfigPathPattern = "%USERPROFILE%/AppData/LocalLow/Unity/Rust/client.cfg",
+                ConfigType = "cfg"
+            };
+
+            // ARK Survival
+            _gameTemplates["ark"] = new GameConfigTemplate
+            {
+                GameId = "346110",
+                GameName = "ARK: Survival Evolved",
+                ExecutableNames = new List<string> { "ShooterGame.exe" },
+                ConfigPathPattern = "%LOCALAPPDATA%/ShooterGame/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+                ConfigType = "ini"
+            };
+
+            // The Finals
+            _gameTemplates["thefinals"] = new GameConfigTemplate
+            {
+                GameId = "2073850",
+                GameName = "THE FINALS",
+                ExecutableNames = new List<string> { "Discovery.exe" },
+                ConfigPathPattern = "%LOCALAPPDATA%/Discovery/Saved/Config/WindowsClient/GameUserSettings.ini",
+                ConfigType = "ini",
+                SupportsDLSS = true
+            };
+
+            // Helldivers 2
+            _gameTemplates["helldivers2"] = new GameConfigTemplate
+            {
+                GameId = "553850",
+                GameName = "Helldivers 2",
+                ExecutableNames = new List<string> { "helldivers2.exe" },
+                ConfigPathPattern = "%APPDATA%/Arrowhead/Helldivers2/user_settings.config",
+                ConfigType = "cfg",
+                SupportsDLSS = true
+            };
+
+            // Palworld
+            _gameTemplates["palworld"] = new GameConfigTemplate
+            {
+                GameId = "1623730",
+                GameName = "Palworld",
+                ExecutableNames = new List<string> { "Palworld.exe", "Palworld-Win64-Shipping.exe" },
+                ConfigPathPattern = "%LOCALAPPDATA%/Pal/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+                ConfigType = "ini"
+            };
+
+            // Lethal Company
+            _gameTemplates["lethalcompany"] = new GameConfigTemplate
+            {
+                GameId = "1966720",
+                GameName = "Lethal Company",
+                ExecutableNames = new List<string> { "Lethal Company.exe" },
+                ConfigPathPattern = "%APPDATA%/LocalLow/ZeekerssRBLX/Lethal Company/settings.txt",
+                ConfigType = "txt"
+            };
+
+            // Red Dead Redemption 2
+            _gameTemplates["rdr2"] = new GameConfigTemplate
+            {
+                GameId = "1174180",
+                GameName = "Red Dead Redemption 2",
+                ExecutableNames = new List<string> { "RDR2.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/Rockstar Games/Red Dead Redemption 2/Settings/system.xml",
+                ConfigType = "xml",
+                SupportsDLSS = true
+            };
+
+            // Assassin's Creed Mirage
+            _gameTemplates["acmirage"] = new GameConfigTemplate
+            {
+                GameId = "2094680",
+                GameName = "Assassin's Creed Mirage",
+                ExecutableNames = new List<string> { "ACMirage.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/Assassin's Creed Mirage/ACMirage.ini",
+                ConfigType = "ini"
+            };
+
+            // Spider-Man Remastered
+            _gameTemplates["spiderman"] = new GameConfigTemplate
+            {
+                GameId = "1817070",
+                GameName = "Marvel's Spider-Man Remastered",
+                ExecutableNames = new List<string> { "Spider-Man.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/My Games/Spider-Man Remastered/settings.json",
+                ConfigType = "json",
+                SupportsRayTracing = true,
+                SupportsDLSS = true
+            };
+
+            // God of War
+            _gameTemplates["godofwar"] = new GameConfigTemplate
+            {
+                GameId = "1593500",
+                GameName = "God of War",
+                ExecutableNames = new List<string> { "GoW.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/My Games/God of War/settings.json",
+                ConfigType = "json",
+                SupportsDLSS = true
+            };
+
+            // Horizon Zero Dawn
+            _gameTemplates["horizon"] = new GameConfigTemplate
+            {
+                GameId = "1151640",
+                GameName = "Horizon Zero Dawn",
+                ExecutableNames = new List<string> { "HorizonZeroDawn.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/Horizon Zero Dawn/Saved Game/settings.json",
+                ConfigType = "json",
+                SupportsDLSS = true
+            };
+
+            // Halo Infinite
+            _gameTemplates["haloinfinite"] = new GameConfigTemplate
+            {
+                GameId = "1240440",
+                GameName = "Halo Infinite",
+                ExecutableNames = new List<string> { "HaloInfinite.exe" },
+                ConfigPathPattern = "%USERPROFILE%/AppData/LocalLow/HaloInfinite/Settings/FullScreenSettings.json",
+                ConfigType = "json"
+            };
+
+            // Sea of Thieves
+            _gameTemplates["seaofthieves"] = new GameConfigTemplate
+            {
+                GameId = "1172620",
+                GameName = "Sea of Thieves",
+                ExecutableNames = new List<string> { "SoTGame.exe" },
+                ConfigPathPattern = "%LOCALAPPDATA%/Packages/Microsoft.SeaofThieves_8wekyb3d8bbwe/LocalState/Athena/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+                ConfigType = "ini"
+            };
+
+            // Fall Guys
+            _gameTemplates["fallguys"] = new GameConfigTemplate
+            {
+                GameId = "1097150",
+                GameName = "Fall Guys",
+                ExecutableNames = new List<string> { "FallGuys_client.exe" },
+                ConfigPathPattern = "%LOCALAPPDATA%/FallGuys_client/Saved/Config/WindowsClient/GameUserSettings.ini",
+                ConfigType = "ini"
+            };
+
+            // Dead by Daylight
+            _gameTemplates["dbd"] = new GameConfigTemplate
+            {
+                GameId = "381210",
+                GameName = "Dead by Daylight",
+                ExecutableNames = new List<string> { "DeadByDaylight.exe" },
+                ConfigPathPattern = "%LOCALAPPDATA%/DeadByDaylight/Saved/Config/WindowsClient/GameUserSettings.ini",
+                ConfigType = "ini",
+                SupportsDLSS = true
+            };
+
+            // Phasmophobia
+            _gameTemplates["phasmophobia"] = new GameConfigTemplate
+            {
+                GameId = "739630",
+                GameName = "Phasmophobia",
+                ExecutableNames = new List<string> { "Phasmophobia.exe" },
+                ConfigPathPattern = "%LOCALAPPDATA%Low/Kinetic Games/Phasmophobia/Settings/settings.txt",
+                ConfigType = "txt"
+            };
+
+            // Among Us
+            _gameTemplates["amongus"] = new GameConfigTemplate
+            {
+                GameId = "945360",
+                GameName = "Among Us",
+                ExecutableNames = new List<string> { "Among Us.exe" },
+                ConfigPathPattern = "%APPDATA%/../LocalLow/Innersloth/Among Us/playerPrefs",
+                ConfigType = "txt"
+            };
+
+            // Terraria
+            _gameTemplates["terraria"] = new GameConfigTemplate
+            {
+                GameId = "105600",
+                GameName = "Terraria",
+                ExecutableNames = new List<string> { "Terraria.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/My Games/Terraria/config.json",
+                ConfigType = "json"
+            };
+
+            // Stardew Valley
+            _gameTemplates["stardew"] = new GameConfigTemplate
+            {
+                GameId = "413150",
+                GameName = "Stardew Valley",
+                ExecutableNames = new List<string> { "Stardew Valley.exe", "StardewValley.exe" },
+                ConfigPathPattern = "%APPDATA%/StardewValley/startup_preferences",
+                ConfigType = "txt"
+            };
+
+            // Deep Rock Galactic
+            _gameTemplates["drg"] = new GameConfigTemplate
+            {
+                GameId = "548430",
+                GameName = "Deep Rock Galactic",
+                ExecutableNames = new List<string> { "FSD.exe", "FSD-Win64-Shipping.exe" },
+                ConfigPathPattern = "%APPDATA%/FSD/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+                ConfigType = "ini"
+            };
+
+            // Monster Hunter World
+            _gameTemplates["mhw"] = new GameConfigTemplate
+            {
+                GameId = "582010",
+                GameName = "Monster Hunter: World",
+                ExecutableNames = new List<string> { "MonsterHunterWorld.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/My Games/MonsterHunterWorld/SavedConfig/WindowsNoEditor/GameUserSettings.ini",
+                ConfigType = "ini"
+            };
+
+            // Monster Hunter Rise
+            _gameTemplates["mhrise"] = new GameConfigTemplate
+            {
+                GameId = "1446780",
+                GameName = "Monster Hunter Rise",
+                ExecutableNames = new List<string> { "MonsterHunterRise.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/My Games/MONSTER HUNTER RISE/graphics_option.ini",
+                ConfigType = "ini",
+                SupportsDLSS = true
+            };
+
+            // Resident Evil 4 Remake
+            _gameTemplates["re4"] = new GameConfigTemplate
+            {
+                GameId = "2050650",
+                GameName = "Resident Evil 4",
+                ExecutableNames = new List<string> { "re4.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/My Games/RESIDENT EVIL 4/config.ini",
+                ConfigType = "ini",
+                SupportsRayTracing = true,
+                SupportsDLSS = true
+            };
+
+            // Lies of P
+            _gameTemplates["liesofp"] = new GameConfigTemplate
+            {
+                GameId = "1627720",
+                GameName = "Lies of P",
+                ExecutableNames = new List<string> { "LiesofP.exe", "LiesofP-Win64-Shipping.exe" },
+                ConfigPathPattern = "%LOCALAPPDATA%/LiesofP/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+                ConfigType = "ini",
+                SupportsDLSS = true
+            };
+
+            // Armored Core 6
+            _gameTemplates["ac6"] = new GameConfigTemplate
+            {
+                GameId = "1888160",
+                GameName = "ARMORED CORE VI FIRES OF RUBICON",
+                ExecutableNames = new List<string> { "armoredcore6.exe" },
+                ConfigPathPattern = "%APPDATA%/ArmoredCore6/GraphicsConfig.xml",
+                ConfigType = "xml",
+                SupportsRayTracing = true
+            };
+
+            // Street Fighter 6
+            _gameTemplates["sf6"] = new GameConfigTemplate
+            {
+                GameId = "1364780",
+                GameName = "Street Fighter 6",
+                ExecutableNames = new List<string> { "StreetFighter6.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/My Games/STREET FIGHTER 6/steam/config.ini",
+                ConfigType = "ini"
+            };
+
+            // Mortal Kombat 1
+            _gameTemplates["mk1"] = new GameConfigTemplate
+            {
+                GameId = "1971870",
+                GameName = "Mortal Kombat 1",
+                ExecutableNames = new List<string> { "MK12.exe" },
+                ConfigPathPattern = "%LOCALAPPDATA%/MK12/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+                ConfigType = "ini",
+                SupportsDLSS = true
+            };
+
+            // FC 24 (FIFA)
+            _gameTemplates["fc24"] = new GameConfigTemplate
+            {
+                GameId = "2195250",
+                GameName = "EA SPORTS FC 24",
+                ExecutableNames = new List<string> { "FC24.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/EA Sports FC 24/settings/PROF",
+                ConfigType = "custom"
+            };
+
+            // NBA 2K24
+            _gameTemplates["nba2k24"] = new GameConfigTemplate
+            {
+                GameId = "2338770",
+                GameName = "NBA 2K24",
+                ExecutableNames = new List<string> { "NBA2K24.exe" },
+                ConfigPathPattern = "%APPDATA%/2K Sports/NBA 2K24/Saves/Config/Config.cfg",
+                ConfigType = "cfg"
+            };
+
+            // Madden 24
+            _gameTemplates["madden24"] = new GameConfigTemplate
+            {
+                GameId = "1716740",
+                GameName = "Madden NFL 24",
+                ExecutableNames = new List<string> { "Madden24.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/Madden NFL 24/settings/ProfileData_",
+                ConfigType = "custom"
+            };
+
+            // Escape from Tarkov
+            _gameTemplates["tarkov"] = new GameConfigTemplate
+            {
+                GameId = "tarkov",
+                GameName = "Escape from Tarkov",
+                ExecutableNames = new List<string> { "EscapeFromTarkov.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/Escape from Tarkov/local.ini",
+                ConfigType = "ini",
+                SupportsDLSS = true
+            };
+
+            // DayZ
+            _gameTemplates["dayz"] = new GameConfigTemplate
+            {
+                GameId = "221100",
+                GameName = "DayZ",
+                ExecutableNames = new List<string> { "DayZ_x64.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/DayZ/DayZ.cfg",
+                ConfigType = "cfg"
+            };
+
+            // Hunt: Showdown
+            _gameTemplates["hunt"] = new GameConfigTemplate
+            {
+                GameId = "594650",
+                GameName = "Hunt: Showdown",
+                ExecutableNames = new List<string> { "HuntGame.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/My Games/Hunt/profiles/default/attributes.xml",
+                ConfigType = "xml",
+                SupportsDLSS = true
+            };
+
+            // Dota 2
+            _gameTemplates["dota2"] = new GameConfigTemplate
+            {
+                GameId = "570",
+                GameName = "Dota 2",
+                ExecutableNames = new List<string> { "dota2.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Steam/steamapps/common/dota 2 beta/game/dota/cfg/video.txt",
+                ConfigType = "cfg"
+            };
+
+            // World of Warcraft
+            _gameTemplates["wow"] = new GameConfigTemplate
+            {
+                GameId = "wow",
+                GameName = "World of Warcraft",
+                ExecutableNames = new List<string> { "Wow.exe", "WowClassic.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/World of Warcraft/WTF/Config.wtf",
+                ConfigType = "cfg"
+            };
+
+            // Final Fantasy XIV
+            _gameTemplates["ffxiv"] = new GameConfigTemplate
+            {
+                GameId = "ffxiv",
+                GameName = "FINAL FANTASY XIV",
+                ExecutableNames = new List<string> { "ffxiv_dx11.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/My Games/FINAL FANTASY XIV - A Realm Reborn/FFXIV.cfg",
+                ConfigType = "cfg"
+            };
+
+            // Guild Wars 2
+            _gameTemplates["gw2"] = new GameConfigTemplate
+            {
+                GameId = "gw2",
+                GameName = "Guild Wars 2",
+                ExecutableNames = new List<string> { "Gw2-64.exe" },
+                ConfigPathPattern = "%APPDATA%/Guild Wars 2/GFXSettings.xml",
+                ConfigType = "xml"
+            };
+
+            // Black Desert Online
+            _gameTemplates["bdo"] = new GameConfigTemplate
+            {
+                GameId = "582660",
+                GameName = "Black Desert Online",
+                ExecutableNames = new List<string> { "BlackDesert64.exe" },
+                ConfigPathPattern = "%USERPROFILE%/Documents/Black Desert/GameOption.txt",
+                ConfigType = "txt"
             };
         }
 

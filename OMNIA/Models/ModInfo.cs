@@ -119,6 +119,22 @@ namespace OMNIA.Models
         public ImageSource? ThumbnailImage { get; set; }
         public string ThumbnailUrl { get; set; } = string.Empty;
 
+        // Color value for XAML binding
+        public Color IconColorValue
+        {
+            get
+            {
+                try
+                {
+                    return (Color)ColorConverter.ConvertFromString(IconColor);
+                }
+                catch
+                {
+                    return Colors.Purple;
+                }
+            }
+        }
+
         // Mod compatibility/warnings
         public bool HasWarning { get; set; }
         public string WarningMessage { get; set; } = string.Empty;

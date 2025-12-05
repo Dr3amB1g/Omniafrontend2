@@ -11,6 +11,7 @@ namespace OMNIA.Services
     {
         private readonly Computer _computer;
         private bool _isInitialized = false;
+        private bool _disposed = false;
 
         // Cached values for expensive operations
         private DateTime _lastSlowUpdateTime = DateTime.MinValue;
@@ -617,7 +618,33 @@ namespace OMNIA.Services
 
         public void Dispose()
         {
-            _computer?.Close();
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (_disposed) return;
+
+            if (disposing)
+            {
+                // Dispose managed resources
+                try
+                {
+                    _computer?.Close();
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Error closing hardware monitor: {ex.Message}");
+                }
+            }
+
+            _disposed = true;
+        }
+
+        ~HardwareMonitorService()
+        {
+            Dispose(false);
         }
     }
 }

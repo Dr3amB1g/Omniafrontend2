@@ -3,9 +3,116 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Newtonsoft.Json;
 
 namespace OMNIA.Models
 {
+    #region Backend Optimization Profiles
+
+    /// <summary>
+    /// Game optimization profile from Supabase backend (game_optimization_profiles table)
+    /// </summary>
+    public class BackendGameOptimizationProfile
+    {
+        [JsonProperty("id")]
+        public string Id { get; set; } = string.Empty;
+
+        [JsonProperty("game_name")]
+        public string GameName { get; set; } = string.Empty;
+
+        [JsonProperty("game_executable")]
+        public string? GameExecutable { get; set; }
+
+        [JsonProperty("steam_app_id")]
+        public int? SteamAppId { get; set; }
+
+        [JsonProperty("epic_app_id")]
+        public string? EpicAppId { get; set; }
+
+        [JsonProperty("igdb_id")]
+        public int? IgdbId { get; set; }
+
+        [JsonProperty("config_file_path")]
+        public string? ConfigFilePath { get; set; }
+
+        [JsonProperty("config_file_name")]
+        public string? ConfigFileName { get; set; }
+
+        [JsonProperty("config_format")]
+        public string? ConfigFormat { get; set; } // ini, json, xml
+
+        [JsonProperty("settings_low")]
+        public Dictionary<string, object>? SettingsLow { get; set; }
+
+        [JsonProperty("settings_medium")]
+        public Dictionary<string, object>? SettingsMedium { get; set; }
+
+        [JsonProperty("settings_high")]
+        public Dictionary<string, object>? SettingsHigh { get; set; }
+
+        [JsonProperty("settings_ultra")]
+        public Dictionary<string, object>? SettingsUltra { get; set; }
+
+        [JsonProperty("launch_options")]
+        public string? LaunchOptions { get; set; }
+
+        [JsonProperty("nvidia_profile_settings")]
+        public Dictionary<string, object>? NvidiaProfileSettings { get; set; }
+
+        [JsonProperty("amd_profile_settings")]
+        public Dictionary<string, object>? AmdProfileSettings { get; set; }
+
+        [JsonProperty("target_fps_low")]
+        public int? TargetFpsLow { get; set; }
+
+        [JsonProperty("target_fps_medium")]
+        public int? TargetFpsMedium { get; set; }
+
+        [JsonProperty("target_fps_high")]
+        public int? TargetFpsHigh { get; set; }
+
+        [JsonProperty("target_fps_ultra")]
+        public int? TargetFpsUltra { get; set; }
+
+        [JsonProperty("community_votes")]
+        public int CommunityVotes { get; set; }
+
+        [JsonProperty("avg_fps_improvement")]
+        public decimal? AvgFpsImprovement { get; set; }
+
+        [JsonProperty("times_applied")]
+        public int TimesApplied { get; set; }
+
+        [JsonProperty("is_verified")]
+        public bool IsVerified { get; set; }
+
+        [JsonProperty("created_at")]
+        public DateTime CreatedAt { get; set; }
+
+        [JsonProperty("updated_at")]
+        public DateTime UpdatedAt { get; set; }
+
+        // Helper properties
+        public bool HasLowPreset => SettingsLow != null && SettingsLow.Count > 0;
+        public bool HasMediumPreset => SettingsMedium != null && SettingsMedium.Count > 0;
+        public bool HasHighPreset => SettingsHigh != null && SettingsHigh.Count > 0;
+        public bool HasUltraPreset => SettingsUltra != null && SettingsUltra.Count > 0;
+
+        public string FpsImprovementDisplay => AvgFpsImprovement.HasValue
+            ? $"+{AvgFpsImprovement.Value:F0}% FPS"
+            : "";
+
+        public string VotesDisplay => CommunityVotes > 0
+            ? $"{CommunityVotes:N0} votes"
+            : "";
+
+        public string TimesAppliedDisplay => TimesApplied > 0
+            ? $"Applied {TimesApplied:N0} times"
+            : "";
+    }
+
+    #endregion
+
     #region Hardware Analysis
 
     /// <summary>
@@ -75,6 +182,15 @@ namespace OMNIA.Models
             HardwareTier.High => "#4CAF50",
             HardwareTier.Ultra => "#9C27B0",
             _ => "#9E9E9E"
+        };
+
+        public string TierEmoji => Tier switch
+        {
+            HardwareTier.Low => "🎮",
+            HardwareTier.Medium => "⚡",
+            HardwareTier.High => "🔥",
+            HardwareTier.Ultra => "🚀",
+            _ => "🎮"
         };
 
         public string TierDescription => Tier switch
@@ -202,6 +318,19 @@ namespace OMNIA.Models
         public string Platform { get; set; } = string.Empty; // Steam, Epic, GOG, etc.
         public string CoverImagePath { get; set; } = string.Empty;
 
+        // Cover image for display
+        private System.Windows.Media.ImageSource? _coverImage;
+        public System.Windows.Media.ImageSource? CoverImage
+        {
+            get => _coverImage;
+            set { _coverImage = value; OnPropertyChanged(); }
+        }
+
+        // Backend profile info
+        public string BackendProfileId { get; set; } = string.Empty;
+        public bool HasVerifiedProfile { get; set; }
+        public string RecommendedLaunchOptions { get; set; } = string.Empty;
+
         // Config file info
         public string ConfigFilePath { get; set; } = string.Empty;
         public string ConfigFileType { get; set; } = "ini"; // ini, xml, json, cfg, registry
@@ -231,14 +360,60 @@ namespace OMNIA.Models
             _ => "Unknown"
         };
 
-        public string OptimizationStatus => IsOptimized ? $"Optimized ({ProfileName})" : "Not Optimized";
-        public string StatusColor => IsOptimized ? "#4CAF50" : "#FF9800";
+        public string OptimizationStatus => IsOptimized
+            ? $"Optimized ({ProfileName})"
+            : HasVerifiedProfile ? "Verified Profile" : "Not Optimized";
+        public string StatusColor => IsOptimized
+            ? "#4CAF50"
+            : HasVerifiedProfile ? "#2196F3" : "#FF9800";
+
+        // Display property for showing verified badge
+        public string VerifiedBadge => HasVerifiedProfile ? "✓" : "";
+        public bool ShowVerifiedBadge => HasVerifiedProfile;
+
+        // Current game settings (before optimization)
+        public GraphicsSettings? CurrentSettings { get; set; }
 
         // Settings for each profile
         public GraphicsSettings? PerformanceSettings { get; set; }
         public GraphicsSettings? BalancedSettings { get; set; }
         public GraphicsSettings? QualitySettings { get; set; }
         public GraphicsSettings? RecommendedSettings { get; set; }
+
+        // Selected preview preset (for interactive comparison)
+        private string _selectedPreviewPreset = "Balanced";
+        public string SelectedPreviewPreset
+        {
+            get => _selectedPreviewPreset;
+            set
+            {
+                _selectedPreviewPreset = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(PreviewSettings));
+                OnPropertyChanged(nameof(PreviewFps));
+                OnPropertyChanged(nameof(IsPreviewQuality));
+                OnPropertyChanged(nameof(IsPreviewBalanced));
+                OnPropertyChanged(nameof(IsPreviewPerformance));
+            }
+        }
+
+        public bool IsPreviewQuality => SelectedPreviewPreset == "Quality";
+        public bool IsPreviewBalanced => SelectedPreviewPreset == "Balanced";
+        public bool IsPreviewPerformance => SelectedPreviewPreset == "Performance";
+
+        public GraphicsSettings? PreviewSettings => SelectedPreviewPreset switch
+        {
+            "Quality" => QualitySettings,
+            "Performance" => PerformanceSettings,
+            _ => BalancedSettings
+        };
+
+        public int PreviewFps => SelectedPreviewPreset switch
+        {
+            "Quality" => EstimatedFpsQuality,
+            "Performance" => EstimatedFpsPerformance,
+            _ => EstimatedFpsBalanced
+        };
 
         // Applied settings
         public GraphicsSettings? AppliedSettings { get; set; }
@@ -257,6 +432,13 @@ namespace OMNIA.Models
         {
             get => _isSelected;
             set { _isSelected = value; OnPropertyChanged(); }
+        }
+
+        private bool _isExpanded;
+        public bool IsExpanded
+        {
+            get => _isExpanded;
+            set { _isExpanded = value; OnPropertyChanged(); }
         }
 
         // Performance estimates

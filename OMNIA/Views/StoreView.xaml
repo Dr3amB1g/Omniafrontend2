@@ -1,44 +1,427 @@
 <Page x:Class="OMNIA.Views.StoreView"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:controls="clr-namespace:OMNIA.Controls"
+      xmlns:utils="clr-namespace:OMNIA.Utils"
       Background="Transparent">
 
-    <Grid Margin="0,20,0,0">
-        <!-- Centered COMING SOON Message -->
-        <Border Background="{StaticResource SecondaryBrush}"
-                CornerRadius="16"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Padding="80,60">
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <!-- Store Icon -->
-                <TextBlock Text="🛒"
-                          FontSize="120"
-                          HorizontalAlignment="Center"
-                          Margin="0,0,0,30"/>
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <utils:HexColorToBrushConverter x:Key="HexColorToBrushConverter"/>
+        <utils:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
 
-                <!-- COMING SOON Title -->
-                <TextBlock Text="COMING SOON"
-                          Style="{StaticResource TitleText}"
-                          FontSize="48"
-                          FontWeight="Bold"
-                          HorizontalAlignment="Center"
-                          Margin="0,0,0,20"/>
+        <!-- V2 Store Card -->
+        <Style x:Key="StoreCard" TargetType="Border">
+            <Setter Property="Background" Value="#0A0A0C"/>
+            <Setter Property="BorderBrush" Value="#1E1E22"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="#30FFFFFF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
 
-                <!-- Description -->
-                <TextBlock Text="The OMNIA Store is under construction."
-                          Style="{StaticResource BodyText}"
-                          FontSize="18"
-                          HorizontalAlignment="Center"
-                          Opacity="0.7"
-                          Margin="0,0,0,10"/>
+        <!-- V2 Tab Button -->
+        <Style x:Key="TabButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#15FF6B00"/>
+                                <Setter Property="Foreground" Value="#FF6B00"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#10FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-                <TextBlock Text="Check back soon for gaming gear, accessories, and more!"
-                          Style="{StaticResource SecondaryText}"
-                          FontSize="16"
-                          HorizontalAlignment="Center"
-                          Opacity="0.6"/>
-            </StackPanel>
+        <!-- V2 Filter ComboBox -->
+        <Style x:Key="FilterCombo" TargetType="ComboBox">
+            <Setter Property="Background" Value="#0A0A0C"/>
+            <Setter Property="Foreground" Value="#F8FAFC"/>
+            <Setter Property="BorderBrush" Value="#1E1E22"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <!-- V2 Action Button -->
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Background" Value="#FF6B00"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF8533"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Theme Card Template -->
+        <DataTemplate x:Key="ThemeCardTemplate">
+            <Border Style="{StaticResource StoreCard}" Width="280" Margin="0,0,16,16"
+                    MouseLeftButtonUp="ThemeCard_Click" Tag="{Binding}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="160"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Theme Preview -->
+                    <Border Grid.Row="0" CornerRadius="12,12,0,0" ClipToBounds="True" Background="#08FFFFFF">
+                        <Grid>
+                            <controls:ThemePreviewControl ThemeColors="{Binding ThemeData}"
+                                                          Width="260" Height="140"
+                                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                            <!-- Status Badges -->
+                            <StackPanel Orientation="Horizontal" Margin="10" VerticalAlignment="Top" HorizontalAlignment="Left">
+                                <Border CornerRadius="4" Padding="6,3" Background="#22C55E"
+                                        Visibility="{Binding IsActiveTheme, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <TextBlock Text="ACTIVE" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                </Border>
+                                <Border CornerRadius="4" Padding="6,3" Background="#8B5CF6" Margin="4,0,0,0"
+                                        Visibility="{Binding IsOwned, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <TextBlock Text="OWNED" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Tier Badge -->
+                            <Border CornerRadius="4" Padding="6,3" Margin="10"
+                                    VerticalAlignment="Top" HorizontalAlignment="Right"
+                                    Background="{Binding AccessBadgeColor, Converter={StaticResource HexColorToBrushConverter}}"
+                                    Visibility="{Binding RequiresSubscription, Converter={StaticResource NullToVisibilityConverter}}">
+                                <TextBlock Text="{Binding AccessBadge}" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Theme Info -->
+                    <Grid Grid.Row="1" Margin="14,12,14,14">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="#F8FAFC" TextTrimming="CharacterEllipsis"/>
+
+                        <TextBlock Grid.Row="1" Text="{Binding Description}" FontSize="11" Foreground="#64748B"
+                                   Margin="0,4,0,12" TextTrimming="CharacterEllipsis" MaxHeight="32" TextWrapping="Wrap"/>
+
+                        <Grid Grid.Row="2">
+                            <Border CornerRadius="6" Padding="8,4" Background="#15FF6B00" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding PriceDisplay}" FontSize="13" FontWeight="Bold" Foreground="#FF6B00"/>
+                            </Border>
+                            <Button Style="{StaticResource ActionButton}" HorizontalAlignment="Right"
+                                    Content="{Binding ActionButtonText}"
+                                    Click="ThemeAction_Click" Tag="{Binding}"
+                                    IsEnabled="{Binding ActionButtonEnabled}"/>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Widget Card Template -->
+        <DataTemplate x:Key="WidgetCardTemplate">
+            <Border Style="{StaticResource StoreCard}" Width="260" Margin="0,0,16,16"
+                    MouseLeftButtonUp="WidgetCard_Click" Tag="{Binding}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="130"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Widget Preview -->
+                    <Border Grid.Row="0" CornerRadius="12,12,0,0" Background="#08FFFFFF">
+                        <Grid>
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding WidgetTypeIcon}" FontFamily="Segoe MDL2 Assets"
+                                           FontSize="36" Foreground="#8B5CF6" HorizontalAlignment="Center"/>
+                                <Border Background="#10FFFFFF" CornerRadius="4" Padding="8,3" Margin="0,10,0,0"
+                                        HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding SizeDisplay}" FontSize="10" Foreground="#64748B"/>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Badges -->
+                            <Border CornerRadius="4" Padding="6,3" Background="#22C55E"
+                                    Margin="10" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                    Visibility="{Binding IsOwned, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <TextBlock Text="OWNED" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                            </Border>
+
+                            <Border CornerRadius="4" Padding="6,3" Background="#8B5CF6"
+                                    Margin="10" VerticalAlignment="Top" HorizontalAlignment="Right"
+                                    Visibility="{Binding RequiresSubscription, Converter={StaticResource NullToVisibilityConverter}}">
+                                <TextBlock Text="{Binding RequiresSubscription}" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Widget Info -->
+                    <Grid Grid.Row="1" Margin="14,12,14,14">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal">
+                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                            <Border Background="#10FFFFFF" CornerRadius="4" Padding="6,2" Margin="8,0,0,0"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="{Binding WidgetTypeDisplayName}" FontSize="9" Foreground="#64748B"/>
+                            </Border>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="1" Text="{Binding Description}" FontSize="11" Foreground="#64748B"
+                                   Margin="0,4,0,12" TextTrimming="CharacterEllipsis" MaxHeight="32" TextWrapping="Wrap"/>
+
+                        <Grid Grid.Row="2">
+                            <Border CornerRadius="6" Padding="8,4" Background="#158B5CF6" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding PriceDisplay}" FontSize="13" FontWeight="Bold" Foreground="#8B5CF6"/>
+                            </Border>
+                            <Button Style="{StaticResource ActionButton}" HorizontalAlignment="Right"
+                                    Background="#8B5CF6"
+                                    Content="{Binding ActionButtonText}"
+                                    Click="WidgetAction_Click" Tag="{Binding}"
+                                    IsEnabled="{Binding ActionButtonEnabled}"/>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid>
+        <!-- Main Content -->
+        <Grid Margin="32,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+                    <TextBlock Text="Store" FontSize="24" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                    <TextBlock Text="Themes, widgets, and customizations" FontSize="13"
+                               Foreground="#64748B" Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <!-- Cart Button -->
+                <Button Grid.Column="1" x:Name="CartButton" Click="CartButton_Click" Cursor="Hand" ToolTip="View Cart">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Grid>
+                                <Border x:Name="Bd" Width="44" Height="40" CornerRadius="8"
+                                        Background="#0A0A0C" BorderBrush="#1E1E22" BorderThickness="1">
+                                    <TextBlock Text="&#xE7BF;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                               Foreground="#94A3B8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border x:Name="CartBadge" Width="18" Height="18" CornerRadius="9"
+                                        Background="#FF6B00" Margin="0,0,-4,-4"
+                                        VerticalAlignment="Top" HorizontalAlignment="Right"
+                                        Visibility="{Binding HasCartItems, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <TextBlock Text="{Binding CartItemCount}" FontSize="10" FontWeight="Bold"
+                                               Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#15FFFFFF"/>
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#30FFFFFF"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+
+            <!-- Navigation Bar -->
+            <Border Grid.Row="1" Background="#0A0A0C" CornerRadius="10" Padding="6"
+                    Margin="0,0,0,20" BorderBrush="#1E1E22" BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Tabs -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <RadioButton x:Name="TabThemes" Style="{StaticResource TabButton}"
+                                     IsChecked="True" Checked="Tab_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE790;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="Themes"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="TabWidgets" Style="{StaticResource TabButton}" Checked="Tab_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xF246;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="Widgets"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <!-- Filter -->
+                    <ComboBox Grid.Column="2" x:Name="FilterCombo" Style="{StaticResource FilterCombo}"
+                              Width="120" SelectionChanged="Filter_Changed">
+                        <ComboBoxItem Content="All" IsSelected="True"/>
+                        <ComboBoxItem Content="Owned"/>
+                        <ComboBoxItem Content="Free"/>
+                        <ComboBoxItem Content="Premium"/>
+                    </ComboBox>
+                </Grid>
+            </Border>
+
+            <!-- Pro Banner -->
+            <Border x:Name="ProBanner" Grid.Row="2" CornerRadius="10" Margin="0,0,0,20" Padding="20,14"
+                    Background="#158B5CF6" BorderBrush="#258B5CF6" BorderThickness="1"
+                    Visibility="{Binding IsFreeUser, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE735;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                       Foreground="#8B5CF6" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Unlock Premium Content" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                        </StackPanel>
+                        <TextBlock Text="Get access to exclusive themes and premium widgets"
+                                   FontSize="12" Foreground="#94A3B8" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource ActionButton}"
+                            Background="#8B5CF6" Content="Upgrade" Click="UpgradePro_Click"/>
+                </Grid>
+            </Border>
+
+            <!-- Content Area -->
+            <Grid Grid.Row="3">
+                <!-- Loading State -->
+                <Border x:Name="LoadingPanel" Background="#0A0A0C" CornerRadius="12"
+                        BorderBrush="#1E1E22" BorderThickness="1" Visibility="Collapsed">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Border CornerRadius="12" Width="64" Height="64" Background="#15FF6B00" Margin="0,0,0,16">
+                            <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="24"
+                                       Foreground="#FF6B00" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Loading store..." FontSize="14" Foreground="#64748B"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Empty State -->
+                <Border x:Name="EmptyPanel" Background="#0A0A0C" CornerRadius="12"
+                        BorderBrush="#1E1E22" BorderThickness="1" Visibility="Collapsed">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Border CornerRadius="12" Width="64" Height="64" Background="#10FFFFFF" Margin="0,0,0,16">
+                            <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="24"
+                                       Foreground="#475569" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock x:Name="EmptyText" Text="No items found" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="#F8FAFC" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Try adjusting your filters" FontSize="12" Foreground="#64748B"
+                                   HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Themes Grid -->
+                <ScrollViewer x:Name="ThemesPanel" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="ThemesGrid" ItemTemplate="{StaticResource ThemeCardTemplate}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Widgets Grid -->
+                <ScrollViewer x:Name="WidgetsPanel" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <ItemsControl x:Name="WidgetsGrid" ItemTemplate="{StaticResource WidgetCardTemplate}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- Item Detail Modal Overlay -->
+        <controls:StoreItemDetailModal x:Name="ItemDetailModal"
+                                        CloseCommand="{Binding CloseDetailCommand}"
+                                        PrimaryActionCommand="{Binding PrimaryActionCommand}"
+                                        ToggleWishlistCommand="{Binding ToggleWishlistCommand}"/>
+
+        <!-- Cart Side Panel -->
+        <controls:CartSidePanel x:Name="CartPanel"
+                                CartItems="{Binding CartItems}"
+                                CloseCommand="{Binding CloseCartCommand}"
+                                RemoveFromCartCommand="{Binding RemoveFromCartCommand}"
+                                CheckoutCommand="{Binding CheckoutCommand}"
+                                ClearCartCommand="{Binding ClearCartCommand}"/>
+
+        <!-- Toast Notification -->
+        <Border x:Name="ToastContainer" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                Margin="0,0,0,30" Visibility="Collapsed">
+            <Border x:Name="ToastBorder" Background="#0A0A0C" CornerRadius="10" Padding="16,12"
+                    BorderThickness="1" BorderBrush="#1E1E22">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="ToastIcon" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets"
+                               FontSize="14" Foreground="#22C55E" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="ToastMessage" Text="Added to cart!" FontSize="13"
+                               Foreground="#F8FAFC" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
         </Border>
     </Grid>
 </Page>

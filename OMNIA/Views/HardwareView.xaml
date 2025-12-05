@@ -4,486 +4,421 @@
       xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
       Background="Transparent">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
-                  HorizontalScrollBarVisibility="Disabled"
-                  CanContentScroll="False"
-                  PanningMode="VerticalOnly"
-                  IsDeferredScrollingEnabled="False">
-        <StackPanel Margin="0,20,0,0">
-            <!-- Header -->
-            <Grid Margin="0,0,0,32">
+    <Page.Resources>
+        <!-- V2 Hardware View Styles -->
+
+        <!-- Monitoring Card -->
+        <Style x:Key="MonitorCard" TargetType="Border">
+            <Setter Property="Background" Value="#0A0A0C"/>
+            <Setter Property="BorderBrush" Value="#1E1E22"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="20"/>
+        </Style>
+
+        <!-- Spec Card -->
+        <Style x:Key="SpecCard" TargetType="Border">
+            <Setter Property="Background" Value="#08FFFFFF"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12"/>
+        </Style>
+
+        <!-- Section Header -->
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#F8FAFC"/>
+        </Style>
+
+        <!-- Stat Label -->
+        <Style x:Key="StatLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+        </Style>
+
+        <!-- Stat Value -->
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#F8FAFC"/>
+        </Style>
+
+        <!-- Progress Bar Style -->
+        <Style x:Key="MetricBar" TargetType="ProgressBar">
+            <Setter Property="Height" Value="4"/>
+            <Setter Property="Background" Value="#1E1E22"/>
+            <Setter Property="Foreground" Value="#FF6B00"/>
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="24,16,24,32">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- ============================================== -->
+            <!-- ROW 0: HEADER + LIVE INDICATOR                 -->
+            <!-- ============================================== -->
+            <Grid Grid.Row="0" Margin="0,0,0,20">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Hardware Monitor" Style="{StaticResource TitleText}"/>
-                    <TextBlock Text="Real-time system monitoring - Updates every second"
-                             Style="{StaticResource SecondaryText}" Margin="0,8,0,0"/>
+                    <TextBlock Text="Hardware Monitor" FontSize="24" FontWeight="Bold" Foreground="#F8FAFC"/>
+                    <TextBlock Text="Real-time system monitoring" FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
                 </StackPanel>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
-                    <Border Background="{StaticResource SuccessBrush}" CornerRadius="12" Padding="18,10">
-                        <StackPanel Orientation="Horizontal">
-                            <Grid Width="12" Height="12" Margin="0,0,12,0">
-                                <Ellipse Width="12" Height="12" Fill="White" Opacity="0.4">
-                                    <Ellipse.Triggers>
-                                        <EventTrigger RoutedEvent="Loaded">
-                                            <BeginStoryboard>
-                                                <Storyboard RepeatBehavior="Forever">
-                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                                                                   From="1.0" To="2.2" Duration="0:0:1.5"
-                                                                   AutoReverse="False"/>
-                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                                                                   From="1.0" To="2.2" Duration="0:0:1.5"
-                                                                   AutoReverse="False"/>
-                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                                   From="0.4" To="0" Duration="0:0:1.5"
-                                                                   AutoReverse="False"/>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </EventTrigger>
-                                    </Ellipse.Triggers>
-                                    <Ellipse.RenderTransform>
-                                        <ScaleTransform ScaleX="1" ScaleY="1" CenterX="6" CenterY="6"/>
-                                    </Ellipse.RenderTransform>
-                                </Ellipse>
-                                <Ellipse Width="12" Height="12" Fill="White">
-                                    <Ellipse.Triggers>
-                                        <EventTrigger RoutedEvent="Loaded">
-                                            <BeginStoryboard>
-                                                <Storyboard RepeatBehavior="Forever">
-                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                                   From="1.0" To="0.4" Duration="0:0:0.8"
-                                                                   AutoReverse="True"/>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </EventTrigger>
-                                    </Ellipse.Triggers>
-                                </Ellipse>
-                            </Grid>
-                            <TextBlock Text="LIVE" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
+                <!-- Live Indicator -->
+                <Border Grid.Column="1" Background="#0A0A0C" BorderBrush="#1E1E22" BorderThickness="1"
+                        CornerRadius="8" Padding="12,8">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8" Height="8" Fill="#22C55E" Margin="0,0,8,0"/>
+                        <TextBlock Text="LIVE" FontSize="11" FontWeight="Bold" Foreground="#22C55E" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
             </Grid>
 
-            <!-- Full PC Specs Section - Tightened Layout -->
-            <Border Style="{StaticResource Card}" Margin="0,0,0,20">
-                <StackPanel>
-                    <TextBlock Text="💻 Full PC Specifications" Style="{StaticResource HeadingText}" Margin="0,0,0,16"/>
+            <!-- ============================================== -->
+            <!-- ROW 1: QUICK STATS BAR                         -->
+            <!-- ============================================== -->
+            <Border Grid.Row="1" Style="{StaticResource MonitorCard}" Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <!-- Row 0: PC Name, CPU, GPU, OS -->
-                        <StackPanel Grid.Column="0" Grid.Row="0" Margin="0,0,12,12">
-                            <TextBlock Text="PC Name" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding PCName}" Style="{StaticResource BodyText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <!-- CPU -->
+                    <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="&#xE950;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="#FF6B00" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="CPU" Style="{StaticResource StatLabel}" VerticalAlignment="Center"/>
                         </StackPanel>
+                        <TextBlock Text="{Binding CpuUsage, StringFormat={}{0:F0}%}" Style="{StaticResource StatValue}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding CpuTemperature, StringFormat={}{0:F0}°C}" FontSize="11" Foreground="#64748B" HorizontalAlignment="Center"/>
+                    </StackPanel>
 
-                        <StackPanel Grid.Column="1" Grid.Row="0" Margin="0,0,12,12">
-                            <TextBlock Text="Processor" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding CpuName}" Style="{StaticResource BodyText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                            <TextBlock Text="{Binding CpuCoreInfo}" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,2,0,0"/>
-                            <TextBlock Text="{Binding CPUCache}" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,1,0,0"/>
-                            <TextBlock Text="{Binding CPUSocket}" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,1,0,0"/>
+                    <!-- GPU -->
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="#8B5CF6" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="GPU" Style="{StaticResource StatLabel}" VerticalAlignment="Center"/>
                         </StackPanel>
+                        <TextBlock Text="{Binding GpuUsage, StringFormat={}{0:F0}%}" Style="{StaticResource StatValue}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding GpuTemperature, StringFormat={}{0:F0}°C}" FontSize="11" Foreground="#64748B" HorizontalAlignment="Center"/>
+                    </StackPanel>
 
-                        <StackPanel Grid.Column="2" Grid.Row="0" Margin="0,0,12,12">
-                            <TextBlock Text="Graphics Card" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding GpuName}" Style="{StaticResource BodyText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                            <TextBlock Text="{Binding GpuMemoryInfo}" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,2,0,0"/>
-                            <TextBlock Text="{Binding GPUDriverVersion}" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,1,0,0"/>
+                    <!-- RAM -->
+                    <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="&#xE964;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="#22C55E" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="RAM" Style="{StaticResource StatLabel}" VerticalAlignment="Center"/>
                         </StackPanel>
+                        <TextBlock Text="{Binding RamUsagePercent, StringFormat={}{0:F0}%}" Style="{StaticResource StatValue}" HorizontalAlignment="Center"/>
+                        <TextBlock FontSize="11" Foreground="#64748B" HorizontalAlignment="Center">
+                            <Run Text="{Binding RamUsed, StringFormat={}{0:F1}}"/>
+                            <Run Text="/"/>
+                            <Run Text="{Binding RamTotal, StringFormat={}{0:F0} GB}"/>
+                        </TextBlock>
+                    </StackPanel>
 
-                        <StackPanel Grid.Column="3" Grid.Row="0" Margin="0,0,0,12">
-                            <TextBlock Text="Operating System" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding OSInfo}" Style="{StaticResource BodyText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <!-- Network -->
+                    <StackPanel Grid.Column="3" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="&#xE839;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="#F59E0B" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Network" Style="{StaticResource StatLabel}" VerticalAlignment="Center"/>
                         </StackPanel>
+                        <TextBlock Text="{Binding PingLatency, StringFormat={}{0} ms}" Style="{StaticResource StatValue}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding ConnectionQuality}" FontSize="11" Foreground="#64748B" HorizontalAlignment="Center"/>
+                    </StackPanel>
 
-                        <!-- Row 1: RAM, Storage (spans 2 cols), Motherboard -->
-                        <StackPanel Grid.Column="0" Grid.Row="1" Margin="0,0,12,12">
-                            <TextBlock Text="Memory (RAM)" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding RAMDetails}" Style="{StaticResource BodyText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <!-- Storage -->
+                    <StackPanel Grid.Column="4" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="&#xEDA2;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="#EC4899" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Storage" Style="{StaticResource StatLabel}" VerticalAlignment="Center"/>
                         </StackPanel>
-
-                        <StackPanel Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="1" Margin="0,0,12,12">
-                            <TextBlock Text="Storage Devices" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding StorageDetails}" Style="{StaticResource BodyText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="3" Grid.Row="1" Margin="0,0,0,12">
-                            <TextBlock Text="Motherboard" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding MotherboardInfo}" Style="{StaticResource BodyText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                        </StackPanel>
-
-                        <!-- Row 2: BIOS, Network Adapter -->
-                        <StackPanel Grid.Column="0" Grid.Row="2" Margin="0,0,12,0">
-                            <TextBlock Text="BIOS Version" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding BIOSVersion}" Style="{StaticResource BodyText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="1" Grid.ColumnSpan="3" Grid.Row="2" Margin="0,0,0,0">
-                            <TextBlock Text="Network Adapter" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding NetworkAdapter}" Style="{StaticResource BodyText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
+                        <TextBlock Text="{Binding PrimaryDriveUsage, StringFormat={}{0:F0}%}" Style="{StaticResource StatValue}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding PrimaryDriveFree, StringFormat={}{0:F0} GB free}" FontSize="11" Foreground="#64748B" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
             </Border>
 
-            <!-- Main Grid Layout for Monitoring Cards -->
-            <Grid>
+            <!-- ============================================== -->
+            <!-- ROW 2: CPU + GPU CARDS                         -->
+            <!-- ============================================== -->
+            <Grid Grid.Row="2" Margin="0,0,0,16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
 
-                <!-- Row 0: CPU (Left) and GPU (Right) -->
-                <Border Grid.Column="0" Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,10,20">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1.2*"/>
-                            <ColumnDefinition Width="2*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <!-- CPU Info -->
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="🖥️ CPU" Style="{StaticResource HeadingText}"/>
-                            <TextBlock Text="{Binding CpuName}" Style="{StaticResource SubheadingText}" Margin="0,12,0,0" FontSize="13"/>
-                            <TextBlock Text="{Binding CpuCoreInfo}" Style="{StaticResource SecondaryText}" Margin="0,6,0,0" FontSize="11"/>
-
-                            <StackPanel Margin="0,8,0,10">
-                                <TextBlock Style="{StaticResource BodyText}" FontSize="12">
-                                    <Run Text="Usage: "/>
-                                    <Run Text="{Binding CpuUsage, StringFormat={}{0:F1}%}" FontWeight="Bold"/>
-                                </TextBlock>
-                                <ProgressBar Value="{Binding CpuUsage}" Maximum="100" Height="6" Margin="0,4,0,0"
-                                           Background="{StaticResource TertiaryBrush}"
-                                           Foreground="{StaticResource AccentBrush}"/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,0,0,10">
-                                <TextBlock Style="{StaticResource BodyText}" FontSize="12">
-                                    <Run Text="Temp: "/>
-                                    <Run Text="{Binding CpuTemperature, StringFormat={}{0:F0}°C}" FontWeight="Bold"/>
-                                </TextBlock>
-                                <ProgressBar Value="{Binding CpuTemperature}" Maximum="100" Height="6" Margin="0,4,0,0"
-                                           Background="{StaticResource TertiaryBrush}"
-                                           Foreground="{StaticResource WarningBrush}"/>
-                            </StackPanel>
-
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Speed" Style="{StaticResource SecondaryText}" FontSize="10"/>
-                                    <TextBlock Style="{StaticResource SubheadingText}" Margin="0,2,0,0" FontSize="14">
-                                        <Run Text="{Binding CpuClock, StringFormat={}{0:F1}}"/>
-                                        <Run Text=" GHz" FontSize="10"/>
-                                    </TextBlock>
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Base" Style="{StaticResource SecondaryText}" FontSize="10"/>
-                                    <TextBlock Style="{StaticResource SubheadingText}" Margin="0,2,0,0" FontSize="14">
-                                        <Run Text="{Binding CpuBaseSpeed, StringFormat={}{0:F1}}"/>
-                                        <Run Text=" GHz" FontSize="10"/>
-                                    </TextBlock>
-                                </StackPanel>
-                            </Grid>
-
-                            <!-- Task Manager Details -->
-                            <Expander Header="Advanced Details" Margin="0,8,0,0" Background="Transparent" BorderThickness="0">
-                                <Expander.HeaderTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding}" Style="{StaticResource BodyText}" FontSize="11" FontWeight="SemiBold"/>
-                                    </DataTemplate>
-                                </Expander.HeaderTemplate>
-                                <StackPanel Margin="0,8,0,0">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                        </Grid.RowDefinitions>
-
-                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Processes:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2"/>
-                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CpuProcesses}" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2"/>
-
-                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Threads:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2"/>
-                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CpuThreads}" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2"/>
-
-                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Handles:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2"/>
-                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CpuHandles}" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2"/>
-
-                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Uptime:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2"/>
-                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CpuUptime}" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2"/>
-
-                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Virtualization:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2"/>
-                                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding CpuVirtualization}" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2"/>
-
-                                        <TextBlock Grid.Row="5" Grid.Column="0" Text="L1/L2/L3:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2"/>
-                                        <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2">
-                                            <Run Text="{Binding CpuL1Cache}"/>
-                                            <Run Text=" / "/>
-                                            <Run Text="{Binding CpuL2Cache}"/>
-                                            <Run Text=" / "/>
-                                            <Run Text="{Binding CpuL3Cache}"/>
-                                        </TextBlock>
-                                    </Grid>
-                                </StackPanel>
-                            </Expander>
-                        </StackPanel>
-
-                        <!-- CPU Graph -->
-                        <Border Grid.Column="1" Background="{StaticResource TertiaryBrush}"
-                              CornerRadius="8" Margin="16,0,0,0" Padding="12"
-                              CacheMode="BitmapCache">
-                            <lvc:CartesianChart Series="{Binding CpuChartSeries}"
-                                              LegendLocation="None"
-                                              Hoverable="False"
-                                              DataTooltip="{x:Null}"
-                                              AnimationsSpeed="0:0:0.5"
-                                              RenderOptions.EdgeMode="Aliased">
-                                <lvc:CartesianChart.AxisX>
-                                    <lvc:Axis ShowLabels="False" MinValue="0" MaxValue="60"/>
-                                </lvc:CartesianChart.AxisX>
-                                <lvc:CartesianChart.AxisY>
-                                    <lvc:Axis Title="Usage %" MinValue="0" MaxValue="100"
-                                            Foreground="{StaticResource TextSecondaryBrush}"/>
-                                </lvc:CartesianChart.AxisY>
-                            </lvc:CartesianChart>
-                        </Border>
-                    </Grid>
-                </Border>
-
-                <Border Grid.Column="1" Grid.Row="0" Style="{StaticResource Card}" Margin="10,0,0,20">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1.2*"/>
-                            <ColumnDefinition Width="2*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <!-- GPU Info -->
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="🎮 GPU" Style="{StaticResource HeadingText}"/>
-                            <TextBlock Text="{Binding GpuName}" Style="{StaticResource SubheadingText}" Margin="0,12,0,0" FontSize="13"/>
-                            <TextBlock Text="{Binding GpuMemoryInfo}" Style="{StaticResource SecondaryText}" Margin="0,6,0,12" FontSize="11"/>
-
-                            <StackPanel Margin="0,0,0,10">
-                                <TextBlock Style="{StaticResource BodyText}" FontSize="12">
-                                    <Run Text="Usage: "/>
-                                    <Run Text="{Binding GpuUsage, StringFormat={}{0:F1}%}" FontWeight="Bold"/>
-                                </TextBlock>
-                                <ProgressBar Value="{Binding GpuUsage}" Maximum="100" Height="6" Margin="0,4,0,0"
-                                           Background="{StaticResource TertiaryBrush}"
-                                           Foreground="{StaticResource SuccessBrush}"/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,0,0,10">
-                                <TextBlock Style="{StaticResource BodyText}" FontSize="12">
-                                    <Run Text="Temp: "/>
-                                    <Run Text="{Binding GpuTemperature, StringFormat={}{0:F0}°C}" FontWeight="Bold"/>
-                                </TextBlock>
-                                <ProgressBar Value="{Binding GpuTemperature}" Maximum="100" Height="6" Margin="0,4,0,0"
-                                           Background="{StaticResource TertiaryBrush}"
-                                           Foreground="{StaticResource WarningBrush}"/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,0,0,10">
-                                <TextBlock Style="{StaticResource BodyText}" FontSize="12">
-                                    <Run Text="VRAM: "/>
-                                    <Run Text="{Binding GpuMemoryUsed, StringFormat={}{0:F1} GB}" FontWeight="Bold"/>
-                                    <Run Text=" / "/>
-                                    <Run Text="{Binding GpuMemoryTotal, StringFormat={}{0:F0} GB}"/>
-                                </TextBlock>
-                                <ProgressBar Value="{Binding GpuMemoryPercent}" Maximum="100" Height="6" Margin="0,4,0,0"
-                                           Background="{StaticResource TertiaryBrush}"
-                                           Foreground="{StaticResource InfoBrush}"/>
-                            </StackPanel>
-
-                            <StackPanel>
-                                <TextBlock Text="Clock Speed" Style="{StaticResource BodyText}" FontSize="11"/>
-                                <TextBlock Style="{StaticResource HeadingText}" Margin="0,4,0,0" FontSize="20">
-                                    <Run Text="{Binding GpuClock, StringFormat={}{0:F1}}"/>
-                                    <Run Text=" GHz" FontSize="14"/>
-                                </TextBlock>
-                            </StackPanel>
-                        </StackPanel>
-
-                        <!-- GPU Graph -->
-                        <Border Grid.Column="1" Background="{StaticResource TertiaryBrush}"
-                              CornerRadius="8" Margin="16,0,0,0" Padding="12"
-                              CacheMode="BitmapCache">
-                            <lvc:CartesianChart Series="{Binding GpuChartSeries}"
-                                              LegendLocation="None"
-                                              Hoverable="False"
-                                              DataTooltip="{x:Null}"
-                                              AnimationsSpeed="0:0:0.5"
-                                              RenderOptions.EdgeMode="Aliased">
-                                <lvc:CartesianChart.AxisX>
-                                    <lvc:Axis ShowLabels="False" MinValue="0" MaxValue="60"/>
-                                </lvc:CartesianChart.AxisX>
-                                <lvc:CartesianChart.AxisY>
-                                    <lvc:Axis Title="Usage %" MinValue="0" MaxValue="100"
-                                            Foreground="{StaticResource TextSecondaryBrush}"/>
-                                </lvc:CartesianChart.AxisY>
-                            </lvc:CartesianChart>
-                        </Border>
-                    </Grid>
-                </Border>
-
-                <!-- Row 1: RAM (Left) and Storage (Right) -->
-                <Border Grid.Column="0" Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,10,20">
+                <!-- CPU Card -->
+                <Border Grid.Column="0" Style="{StaticResource MonitorCard}" Margin="0,0,8,0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Row="0">
-                            <TextBlock Text="🧠 Memory (RAM)" Style="{StaticResource HeadingText}"/>
-                            <Grid Margin="0,16,0,0">
+                        <!-- CPU Info -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" Width="200">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="#15FF6B00" Margin="0,0,10,0">
+                                    <TextBlock Text="&#xE950;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                               Foreground="#FF6B00" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="CPU" Style="{StaticResource SectionHeader}" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding CpuName}" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                            <TextBlock Text="{Binding CpuCoreInfo}" FontSize="11" Foreground="#64748B" Margin="0,0,0,12"/>
+
+                            <!-- Usage -->
+                            <TextBlock Text="Usage" Style="{StaticResource StatLabel}" Margin="0,0,0,4"/>
+                            <Grid Margin="0,0,0,12">
+                                <ProgressBar Value="{Binding CpuUsage}" Maximum="100" Style="{StaticResource MetricBar}"/>
+                                <TextBlock Text="{Binding CpuUsage, StringFormat={}{0:F1}%}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="#F8FAFC" HorizontalAlignment="Right" Margin="0,-2,0,0"/>
+                            </Grid>
+
+                            <!-- Temperature -->
+                            <TextBlock Text="Temperature" Style="{StaticResource StatLabel}" Margin="0,0,0,4"/>
+                            <Grid Margin="0,0,0,12">
+                                <ProgressBar Value="{Binding CpuTemperature}" Maximum="100" Style="{StaticResource MetricBar}"
+                                             Foreground="#F59E0B"/>
+                                <TextBlock Text="{Binding CpuTemperature, StringFormat={}{0:F0}°C}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="#F8FAFC" HorizontalAlignment="Right" Margin="0,-2,0,0"/>
+                            </Grid>
+
+                            <!-- Clock Speed -->
+                            <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Total Memory" Style="{StaticResource SecondaryText}" FontSize="11"/>
-                                    <TextBlock Style="{StaticResource SubheadingText}" Margin="0,4,0,0" FontSize="18">
-                                        <Run Text="{Binding RamTotal, StringFormat={}{0:F0}}"/>
-                                        <Run Text=" GB" FontSize="14"/>
+                                    <TextBlock Text="Speed" Style="{StaticResource StatLabel}"/>
+                                    <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,2,0,0">
+                                        <Run Text="{Binding CpuClock, StringFormat={}{0:F2}}"/>
+                                        <Run Text=" GHz" FontSize="10" Foreground="#64748B"/>
                                     </TextBlock>
                                 </StackPanel>
-
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Used" Style="{StaticResource SecondaryText}" FontSize="11"/>
-                                    <TextBlock Style="{StaticResource SubheadingText}" Margin="0,4,0,0" FontSize="18">
-                                        <Run Text="{Binding RamUsed, StringFormat={}{0:F1}}"/>
-                                        <Run Text=" GB" FontSize="14"/>
-                                    </TextBlock>
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Available" Style="{StaticResource SecondaryText}" FontSize="11"/>
-                                    <TextBlock Style="{StaticResource SubheadingText}" Margin="0,4,0,0" FontSize="18">
-                                        <Run Text="{Binding RamAvailable, StringFormat={}{0:F1}}"/>
-                                        <Run Text=" GB" FontSize="14"/>
-                                    </TextBlock>
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="3">
-                                    <TextBlock Text="Usage" Style="{StaticResource SecondaryText}" FontSize="11"/>
-                                    <TextBlock Style="{StaticResource SubheadingText}" Margin="0,4,0,0" FontSize="18">
-                                        <Run Text="{Binding RamUsagePercent, StringFormat={}{0:F0}}"/>
-                                        <Run Text="%" FontSize="14"/>
+                                    <TextBlock Text="Base" Style="{StaticResource StatLabel}"/>
+                                    <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,2,0,0">
+                                        <Run Text="{Binding CpuBaseSpeed, StringFormat={}{0:F2}}"/>
+                                        <Run Text=" GHz" FontSize="10" Foreground="#64748B"/>
                                     </TextBlock>
                                 </StackPanel>
                             </Grid>
                         </StackPanel>
 
-                        <ProgressBar Grid.Row="1" Value="{Binding RamUsagePercent}" Maximum="100" Height="10" Margin="0,16,0,0"
-                                   Background="{StaticResource TertiaryBrush}"
-                                   Foreground="{StaticResource InfoBrush}"/>
-
-                        <!-- Task Manager Memory Details -->
-                        <Expander Grid.Row="2" Header="Advanced Memory Details" Margin="0,12,0,0" Background="Transparent" BorderThickness="0">
-                            <Expander.HeaderTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding}" Style="{StaticResource BodyText}" FontSize="11" FontWeight="SemiBold"/>
-                                </DataTemplate>
-                            </Expander.HeaderTemplate>
-                            <Grid Margin="0,8,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Committed:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2"/>
-                                <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2" TextAlignment="Center">
-                                    <Run Text="{Binding RamCommitted, StringFormat={}{0:F1}}"/>
-                                    <Run Text=" / "/>
-                                    <Run Text="{Binding RamCommittedLimit, StringFormat={}{0:F1}}"/>
-                                    <Run Text=" GB"/>
-                                </TextBlock>
-
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Cached:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2"/>
-                                <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2">
-                                    <Run Text="{Binding RamCached, StringFormat={}{0:F1} GB}"/>
-                                </TextBlock>
-
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Paged Pool:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2"/>
-                                <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2">
-                                    <Run Text="{Binding RamPagedPool, StringFormat={}{0:F2} GB}"/>
-                                </TextBlock>
-
-                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Non-Paged Pool:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2"/>
-                                <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2">
-                                    <Run Text="{Binding RamNonPagedPool, StringFormat={}{0:F2} GB}"/>
-                                </TextBlock>
-
-                                <TextBlock Grid.Row="0" Grid.Column="2" Text="Speed:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="8,2,0,2"/>
-                                <TextBlock Grid.Row="0" Grid.Column="2" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2" TextAlignment="Right">
-                                    <Run Text="{Binding RamSpeed, StringFormat={}{0} MHz}"/>
-                                </TextBlock>
-
-                                <TextBlock Grid.Row="1" Grid.Column="2" Text="Slots Used:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="8,2,0,2"/>
-                                <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding RamSlotsUsed}" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2" TextAlignment="Right"/>
-
-                                <TextBlock Grid.Row="2" Grid.Column="2" Text="Form Factor:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="8,2,0,2"/>
-                                <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding RamFormFactor}" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2" TextAlignment="Right"/>
-
-                                <TextBlock Grid.Row="4" Grid.Column="0" Text="Hardware Reserved:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2"/>
-                                <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2">
-                                    <Run Text="{Binding RamHardwareReserved, StringFormat={}{0:F1} GB}"/>
-                                </TextBlock>
-                            </Grid>
-                        </Expander>
+                        <!-- CPU Chart -->
+                        <Border Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" Background="#08FFFFFF"
+                                CornerRadius="8" Margin="16,0,0,0" Padding="8">
+                            <lvc:CartesianChart Series="{Binding CpuChartSeries}"
+                                                LegendLocation="None" Hoverable="False" DataTooltip="{x:Null}"
+                                                AnimationsSpeed="0:0:0.3">
+                                <lvc:CartesianChart.AxisX>
+                                    <lvc:Axis ShowLabels="False" MinValue="0" MaxValue="60"/>
+                                </lvc:CartesianChart.AxisX>
+                                <lvc:CartesianChart.AxisY>
+                                    <lvc:Axis MinValue="0" MaxValue="100" ShowLabels="False"/>
+                                </lvc:CartesianChart.AxisY>
+                            </lvc:CartesianChart>
+                        </Border>
                     </Grid>
                 </Border>
 
-                <Border Grid.Column="1" Grid.Row="1" Style="{StaticResource Card}" Margin="10,0,0,20">
+                <!-- GPU Card -->
+                <Border Grid.Column="1" Style="{StaticResource MonitorCard}" Margin="8,0,0,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- GPU Info -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" Width="200">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="#158B5CF6" Margin="0,0,10,0">
+                                    <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                               Foreground="#8B5CF6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="GPU" Style="{StaticResource SectionHeader}" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding GpuName}" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                            <TextBlock Text="{Binding GpuMemoryInfo}" FontSize="11" Foreground="#64748B" Margin="0,0,0,12"/>
+
+                            <!-- Usage -->
+                            <TextBlock Text="Usage" Style="{StaticResource StatLabel}" Margin="0,0,0,4"/>
+                            <Grid Margin="0,0,0,12">
+                                <ProgressBar Value="{Binding GpuUsage}" Maximum="100" Style="{StaticResource MetricBar}"
+                                             Foreground="#8B5CF6"/>
+                                <TextBlock Text="{Binding GpuUsage, StringFormat={}{0:F1}%}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="#F8FAFC" HorizontalAlignment="Right" Margin="0,-2,0,0"/>
+                            </Grid>
+
+                            <!-- Temperature -->
+                            <TextBlock Text="Temperature" Style="{StaticResource StatLabel}" Margin="0,0,0,4"/>
+                            <Grid Margin="0,0,0,12">
+                                <ProgressBar Value="{Binding GpuTemperature}" Maximum="100" Style="{StaticResource MetricBar}"
+                                             Foreground="#F59E0B"/>
+                                <TextBlock Text="{Binding GpuTemperature, StringFormat={}{0:F0}°C}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="#F8FAFC" HorizontalAlignment="Right" Margin="0,-2,0,0"/>
+                            </Grid>
+
+                            <!-- VRAM -->
+                            <TextBlock Text="VRAM" Style="{StaticResource StatLabel}" Margin="0,0,0,4"/>
+                            <Grid>
+                                <ProgressBar Value="{Binding GpuMemoryPercent}" Maximum="100" Style="{StaticResource MetricBar}"
+                                             Foreground="#22C55E"/>
+                                <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#F8FAFC" HorizontalAlignment="Right" Margin="0,-2,0,0">
+                                    <Run Text="{Binding GpuMemoryUsed, StringFormat={}{0:F1}}"/>
+                                    <Run Text="/" Foreground="#64748B"/>
+                                    <Run Text="{Binding GpuMemoryTotal, StringFormat={}{0:F0} GB}"/>
+                                </TextBlock>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- GPU Chart -->
+                        <Border Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" Background="#08FFFFFF"
+                                CornerRadius="8" Margin="16,0,0,0" Padding="8">
+                            <lvc:CartesianChart Series="{Binding GpuChartSeries}"
+                                                LegendLocation="None" Hoverable="False" DataTooltip="{x:Null}"
+                                                AnimationsSpeed="0:0:0.3">
+                                <lvc:CartesianChart.AxisX>
+                                    <lvc:Axis ShowLabels="False" MinValue="0" MaxValue="60"/>
+                                </lvc:CartesianChart.AxisX>
+                                <lvc:CartesianChart.AxisY>
+                                    <lvc:Axis MinValue="0" MaxValue="100" ShowLabels="False"/>
+                                </lvc:CartesianChart.AxisY>
+                            </lvc:CartesianChart>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ============================================== -->
+            <!-- ROW 3: RAM + STORAGE                           -->
+            <!-- ============================================== -->
+            <Grid Grid.Row="3" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- RAM Card -->
+                <Border Grid.Column="0" Style="{StaticResource MonitorCard}" Margin="0,0,8,0">
                     <StackPanel>
-                        <TextBlock Text="💾 Storage" Style="{StaticResource HeadingText}" Margin="0,0,0,16"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#1522C55E" Margin="0,0,10,0">
+                                <TextBlock Text="&#xE964;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#22C55E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Memory (RAM)" Style="{StaticResource SectionHeader}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Total" Style="{StaticResource StatLabel}"/>
+                                <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,4,0,0">
+                                    <Run Text="{Binding RamTotal, StringFormat={}{0:F0}}"/>
+                                    <Run Text=" GB" FontSize="11" Foreground="#64748B"/>
+                                </TextBlock>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Used" Style="{StaticResource StatLabel}"/>
+                                <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,4,0,0">
+                                    <Run Text="{Binding RamUsed, StringFormat={}{0:F1}}"/>
+                                    <Run Text=" GB" FontSize="11" Foreground="#64748B"/>
+                                </TextBlock>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Available" Style="{StaticResource StatLabel}"/>
+                                <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,4,0,0">
+                                    <Run Text="{Binding RamAvailable, StringFormat={}{0:F1}}"/>
+                                    <Run Text=" GB" FontSize="11" Foreground="#64748B"/>
+                                </TextBlock>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="3">
+                                <TextBlock Text="Usage" Style="{StaticResource StatLabel}"/>
+                                <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="#22C55E" Margin="0,4,0,0">
+                                    <Run Text="{Binding RamUsagePercent, StringFormat={}{0:F0}}"/>
+                                    <Run Text="%" FontSize="11"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Grid>
+
+                        <ProgressBar Value="{Binding RamUsagePercent}" Maximum="100" Height="8"
+                                     Background="#1E1E22" Foreground="#22C55E"/>
+
+                        <!-- RAM Details -->
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Speed" Style="{StaticResource StatLabel}"/>
+                                <TextBlock Text="{Binding RamSpeed, StringFormat={}{0} MHz}" FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Slots" Style="{StaticResource StatLabel}"/>
+                                <TextBlock Text="{Binding RamSlotsUsed}" FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Form Factor" Style="{StaticResource StatLabel}"/>
+                                <TextBlock Text="{Binding RamFormFactor}" FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Storage Card -->
+                <Border Grid.Column="1" Style="{StaticResource MonitorCard}" Margin="8,0,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#15EC4899" Margin="0,0,10,0">
+                                <TextBlock Text="&#xEDA2;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#EC4899" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Storage" Style="{StaticResource SectionHeader}" VerticalAlignment="Center"/>
+                        </StackPanel>
 
                         <ItemsControl ItemsSource="{Binding Drives}">
                             <ItemsControl.ItemTemplate>
@@ -495,30 +430,24 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <Border Grid.Column="0" Width="40" Height="40"
-                                              Background="{StaticResource AccentBrush}"
-                                              CornerRadius="8" Margin="0,0,12,0">
-                                            <TextBlock Text="{Binding DriveLetter}" FontSize="12" FontWeight="Bold"
-                                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Border Grid.Column="0" Width="36" Height="36" CornerRadius="8"
+                                                Background="#15FF6B00" Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding DriveLetter}" FontSize="11" FontWeight="Bold"
+                                                       Foreground="#FF6B00" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
 
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Name}" Style="{StaticResource SubheadingText}" FontSize="13"/>
-                                            <TextBlock Style="{StaticResource SecondaryText}" Margin="0,2,0,4" FontSize="11">
+                                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                                            <ProgressBar Value="{Binding UsagePercent}" Maximum="100" Height="4" Margin="0,6,0,0"
+                                                         Background="#1E1E22" Foreground="#FF6B00"/>
+                                            <TextBlock FontSize="10" Foreground="#64748B" Margin="0,4,0,0">
                                                 <Run Text="{Binding UsedGB, StringFormat={}{0:F0} GB}"/>
                                                 <Run Text=" / "/>
                                                 <Run Text="{Binding TotalGB, StringFormat={}{0:F0} GB}"/>
-                                                <Run Text=" used ("/>
-                                                <Run Text="{Binding UsagePercent, StringFormat={}{0:F0}%}"/>
-                                                <Run Text=")"/>
                                             </TextBlock>
-                                            <ProgressBar Value="{Binding UsagePercent}" Maximum="100" Height="5"
-                                                       Background="{StaticResource TertiaryBrush}"
-                                                       Foreground="{StaticResource AccentBrush}"/>
                                         </StackPanel>
 
-                                        <TextBlock Grid.Column="2" Style="{StaticResource BodyText}" FontSize="12"
-                                                 VerticalAlignment="Center">
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="12" Foreground="#94A3B8">
                                             <Run Text="{Binding FreeGB, StringFormat={}{0:F0}}"/>
                                             <Run Text=" GB free"/>
                                         </TextBlock>
@@ -528,145 +457,114 @@
                         </ItemsControl>
                     </StackPanel>
                 </Border>
+            </Grid>
 
-                <!-- Row 2: Cooling System (Left) and Network Performance (Right) -->
-                <Border Grid.Column="0" Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,10,0">
+            <!-- ============================================== -->
+            <!-- ROW 4: SYSTEM SPECS + NETWORK                  -->
+            <!-- ============================================== -->
+            <Grid Grid.Row="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- System Specs Card -->
+                <Border Grid.Column="0" Style="{StaticResource MonitorCard}" Margin="0,0,8,0">
                     <StackPanel>
-                        <TextBlock Text="🌀 Cooling System" Style="{StaticResource HeadingText}" Margin="0,0,0,16"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#15F59E0B" Margin="0,0,10,0">
+                                <TextBlock Text="&#xE7F7;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#F59E0B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="System Specifications" Style="{StaticResource SectionHeader}" VerticalAlignment="Center"/>
+                        </StackPanel>
 
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="CPU Fan" Style="{StaticResource SecondaryText}" FontSize="11"/>
-                                <TextBlock Text="{Binding CpuFanRpm}" Style="{StaticResource HeadingText}" Margin="0,4,0,0" FontSize="18"/>
+                            <!-- PC Name -->
+                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,12">
+                                <TextBlock Text="PC Name" Style="{StaticResource StatLabel}" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding PCName}" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap"/>
                             </StackPanel>
 
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="GPU Fan" Style="{StaticResource SecondaryText}" FontSize="11"/>
-                                <TextBlock Text="{Binding GpuFanRpm}" Style="{StaticResource HeadingText}" Margin="0,4,0,0" FontSize="18"/>
+                            <!-- OS -->
+                            <StackPanel Grid.Row="0" Grid.Column="1" Margin="8,0,0,12">
+                                <TextBlock Text="Operating System" Style="{StaticResource StatLabel}" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding OSInfo}" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap"/>
                             </StackPanel>
 
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Case Fans" Style="{StaticResource SecondaryText}" FontSize="11"/>
-                                <TextBlock Text="{Binding CaseFanRpm}" Style="{StaticResource HeadingText}" Margin="0,4,0,0" FontSize="18"/>
+                            <!-- Motherboard -->
+                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,12">
+                                <TextBlock Text="Motherboard" Style="{StaticResource StatLabel}" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding MotherboardInfo}" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <!-- BIOS -->
+                            <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,0,0,12">
+                                <TextBlock Text="BIOS" Style="{StaticResource StatLabel}" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding BIOSVersion}" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <!-- GPU Driver -->
+                            <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,8,12">
+                                <TextBlock Text="GPU Driver" Style="{StaticResource StatLabel}" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding GPUDriverVersion}" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <!-- CPU Socket -->
+                            <StackPanel Grid.Row="2" Grid.Column="1" Margin="8,0,0,12">
+                                <TextBlock Text="CPU Socket" Style="{StaticResource StatLabel}" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding CPUSocket}" FontSize="12" Foreground="#94A3B8"/>
+                            </StackPanel>
+
+                            <!-- Network Adapter -->
+                            <StackPanel Grid.Row="3" Grid.ColumnSpan="2">
+                                <TextBlock Text="Network Adapter" Style="{StaticResource StatLabel}" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding NetworkAdapter}" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Grid>
-
-                        <!-- Intelligent Help Section for Sensor Availability -->
-                        <Expander Header="💡 Sensor Troubleshooting" Margin="0,16,0,0" Background="Transparent" BorderThickness="0"
-                                  Visibility="{Binding SensorsAreWorking, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                            <Expander.HeaderTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding}" Style="{StaticResource BodyText}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource InfoBrush}"/>
-                                </DataTemplate>
-                            </Expander.HeaderTemplate>
-                            <Border Background="{StaticResource TertiaryBrush}" CornerRadius="8" Padding="12" Margin="0,8,0,0">
-                                <StackPanel>
-                                    <!-- System Status -->
-                                    <TextBlock Text="System Status:" Style="{StaticResource BodyText}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,8"/>
-
-                                    <!-- Admin Privileges Check -->
-                                    <Grid Margin="0,0,0,8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-
-                                        <TextBlock Grid.Column="0" Style="{StaticResource BodyText}" FontSize="10" Margin="0,0,8,0">
-                                            <Run Text="{Binding IsRunningAsAdmin, Converter={StaticResource BoolToCheckConverter}, FallbackValue='❌'}"/>
-                                        </TextBlock>
-
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Style="{StaticResource BodyText}" FontSize="10" TextWrapping="Wrap">
-                                                <Run Text="Administrator Privileges: "/>
-                                                <Run Text="{Binding IsRunningAsAdmin, Converter={StaticResource BoolToStatusConverter}, FallbackValue='Not Running'}" FontWeight="SemiBold"/>
-                                            </TextBlock>
-                                            <Button Content="🔓 Restart as Administrator"
-                                                  Command="{Binding RestartAsAdminCommand}"
-                                                  Style="{StaticResource AccentButton}"
-                                                  Padding="8,4"
-                                                  FontSize="9"
-                                                  Margin="0,4,0,0"
-                                                  Visibility="{Binding IsRunningAsAdmin, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <!-- Motherboard Compatibility Check -->
-                                    <Grid Margin="0,0,0,12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-
-                                        <TextBlock Grid.Column="0" Style="{StaticResource BodyText}" FontSize="10" Margin="0,0,8,0">
-                                            <Run Text="{Binding MotherboardSupportsMonitoring, Converter={StaticResource BoolToCheckConverter}, FallbackValue='❓'}"/>
-                                        </TextBlock>
-
-                                        <TextBlock Grid.Column="1" Text="{Binding MotherboardCompatibilityMessage}"
-                                                 Style="{StaticResource BodyText}" FontSize="10" TextWrapping="Wrap"/>
-                                    </Grid>
-
-                                    <!-- Quick Fixes -->
-                                    <Border Background="{StaticResource SecondaryBrush}" CornerRadius="6" Padding="10" Margin="0,0,0,0">
-                                        <StackPanel>
-                                            <TextBlock Style="{StaticResource BodyText}" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,6">
-                                                <Run Text="⚡ Quick Fixes:"/>
-                                            </TextBlock>
-                                            <TextBlock Style="{StaticResource BodyText}" FontSize="9" TextWrapping="Wrap" Margin="0,0,0,3">
-                                                <Run Text="1. "/>
-                                                <Run Text="Restart as Administrator" FontWeight="SemiBold"/>
-                                                <Run Text=" (click button above if not running as admin)"/>
-                                            </TextBlock>
-                                            <TextBlock Style="{StaticResource BodyText}" FontSize="9" TextWrapping="Wrap" Margin="0,0,0,3">
-                                                <Run Text="2. Update motherboard chipset drivers from manufacturer's website"/>
-                                            </TextBlock>
-                                            <TextBlock Style="{StaticResource BodyText}" FontSize="9" TextWrapping="Wrap">
-                                                <Run Text="3. Check BIOS settings for hardware monitoring options"/>
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-                        </Expander>
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="1" Grid.Row="2" Style="{StaticResource Card}" Margin="10,0,0,0">
+                <!-- Network Card -->
+                <Border Grid.Column="1" Style="{StaticResource MonitorCard}" Margin="8,0,0,0">
                     <StackPanel>
-                        <Grid Margin="0,0,0,12">
-                            <TextBlock Text="📡 Network Performance" Style="{StaticResource HeadingText}"/>
-                            <Button Content="Run Test"
-                                  Command="{Binding RunNetworkTestCommand}"
-                                  HorizontalAlignment="Right"
-                                  Style="{StaticResource AccentButton}"
-                                  Padding="14,6"
-                                  FontSize="12"/>
+                        <Grid Margin="0,0,0,16">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="32" Height="32" CornerRadius="8" Background="#15F59E0B" Margin="0,0,10,0">
+                                    <TextBlock Text="&#xE839;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                               Foreground="#F59E0B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="Network" Style="{StaticResource SectionHeader}" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <Button Command="{Binding RunNetworkTestCommand}" HorizontalAlignment="Right" Cursor="Hand">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Bd" Background="#15FFFFFF" CornerRadius="6" Padding="10,6">
+                                            <TextBlock Text="Run Test" FontSize="11" Foreground="#94A3B8"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#20FFFFFF"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
                         </Grid>
 
-                        <!-- Real-time Bandwidth -->
-                        <Grid Margin="0,0,0,8">
-                            <TextBlock Text="Real-time Bandwidth" Style="{StaticResource BodyText}" FontWeight="SemiBold" FontSize="12"/>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Ellipse Width="8" Height="8" Fill="{StaticResource SuccessBrush}" Margin="0,0,6,0">
-                                    <Ellipse.Triggers>
-                                        <EventTrigger RoutedEvent="Loaded">
-                                            <BeginStoryboard>
-                                                <Storyboard RepeatBehavior="Forever">
-                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                                   From="1.0" To="0.3" Duration="0:0:1" AutoReverse="True"/>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </EventTrigger>
-                                    </Ellipse.Triggers>
-                                </Ellipse>
-                                <TextBlock Text="Monitoring" Style="{StaticResource SecondaryText}" FontSize="10" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Grid>
+                        <!-- Real-time Stats -->
                         <Grid Margin="0,0,0,16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -675,131 +573,61 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Download" Style="{StaticResource SecondaryText}" FontSize="11"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                    <TextBlock Style="{StaticResource SubheadingText}" FontSize="16" VerticalAlignment="Bottom">
-                                        <Run Text="{Binding DownloadSpeedKBps, StringFormat={}{0:F0}}"/>
-                                    </TextBlock>
-                                    <TextBlock Text=" KB/s" Style="{StaticResource SecondaryText}" FontSize="11" Margin="4,0,0,2" VerticalAlignment="Bottom"/>
-                                </StackPanel>
-                                <TextBlock Style="{StaticResource SecondaryText}" FontSize="9" Margin="0,2,0,0">
-                                    <Run Text="("/>
-                                    <Run Text="{Binding DownloadSpeed, StringFormat={}{0:F3}}"/>
-                                    <Run Text=" MB/s)"/>
+                                <TextBlock Text="Download" Style="{StaticResource StatLabel}"/>
+                                <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="#22C55E" Margin="0,4,0,0">
+                                    <Run Text="{Binding DownloadSpeedKBps, StringFormat={}{0:F0}}"/>
+                                    <Run Text=" KB/s" FontSize="10" Foreground="#64748B"/>
                                 </TextBlock>
                             </StackPanel>
 
                             <StackPanel Grid.Column="1">
-                                <TextBlock Text="Upload" Style="{StaticResource SecondaryText}" FontSize="11"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                    <TextBlock Style="{StaticResource SubheadingText}" FontSize="16" VerticalAlignment="Bottom">
-                                        <Run Text="{Binding UploadSpeedKBps, StringFormat={}{0:F0}}"/>
-                                    </TextBlock>
-                                    <TextBlock Text=" KB/s" Style="{StaticResource SecondaryText}" FontSize="11" Margin="4,0,0,2" VerticalAlignment="Bottom"/>
-                                </StackPanel>
-                                <TextBlock Style="{StaticResource SecondaryText}" FontSize="9" Margin="0,2,0,0">
-                                    <Run Text="("/>
-                                    <Run Text="{Binding UploadSpeed, StringFormat={}{0:F3}}"/>
-                                    <Run Text=" MB/s)"/>
+                                <TextBlock Text="Upload" Style="{StaticResource StatLabel}"/>
+                                <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="#8B5CF6" Margin="0,4,0,0">
+                                    <Run Text="{Binding UploadSpeedKBps, StringFormat={}{0:F0}}"/>
+                                    <Run Text=" KB/s" FontSize="10" Foreground="#64748B"/>
                                 </TextBlock>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Adapter Speed" Style="{StaticResource SecondaryText}" FontSize="11"/>
-                                <TextBlock Style="{StaticResource SubheadingText}" Margin="0,4,0,0" FontSize="16">
-                                    <Run Text="{Binding AdapterSpeed, StringFormat={}{0:F0}}"/>
-                                    <Run Text=" Mbps" FontSize="12"/>
+                                <TextBlock Text="Ping" Style="{StaticResource StatLabel}"/>
+                                <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="#F59E0B" Margin="0,4,0,0">
+                                    <Run Text="{Binding PingLatency}"/>
+                                    <Run Text=" ms" FontSize="10" Foreground="#64748B"/>
                                 </TextBlock>
                             </StackPanel>
                         </Grid>
 
-                        <!-- Connection Test Results -->
-                        <TextBlock Text="Connection Test" Style="{StaticResource BodyText}" FontWeight="SemiBold" Margin="0,0,0,4" FontSize="12"/>
-                        <TextBlock Text="{Binding NetworkTestStatus}"
-                                 Style="{StaticResource SecondaryText}"
-                                 Margin="0,0,0,8"
-                                 FontSize="11"/>
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Ping Latency" Style="{StaticResource SecondaryText}" FontSize="11"/>
-                                <TextBlock Style="{StaticResource SubheadingText}" Margin="0,4,0,0" FontSize="16">
-                                    <Run Text="{Binding PingLatency, StringFormat={}{0}}"/>
-                                    <Run Text=" ms" FontSize="12"/>
-                                </TextBlock>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="Packet Loss" Style="{StaticResource SecondaryText}" FontSize="11"/>
-                                <TextBlock Style="{StaticResource SubheadingText}" Margin="0,4,0,0" FontSize="16">
-                                    <Run Text="{Binding PacketLoss, StringFormat={}{0:F1}}"/>
-                                    <Run Text="%" FontSize="12"/>
-                                </TextBlock>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Quality" Style="{StaticResource SecondaryText}" FontSize="11"/>
-                                <TextBlock Text="{Binding ConnectionQuality}"
-                                         Style="{StaticResource SubheadingText}"
-                                         Margin="0,4,0,0"
-                                         FontSize="16"/>
-                            </StackPanel>
-                        </Grid>
-
-                        <!-- Task Manager Network Details -->
-                        <Expander Header="Advanced Network Details" Margin="0,16,0,0" Background="Transparent" BorderThickness="0">
-                            <Expander.HeaderTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding}" Style="{StaticResource BodyText}" FontSize="11" FontWeight="SemiBold"/>
-                                </DataTemplate>
-                            </Expander.HeaderTemplate>
-                            <Grid Margin="0,8,0,0">
+                        <!-- Connection Quality -->
+                        <Border Background="#08FFFFFF" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                            <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
 
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Adapter Name:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2,12,2"/>
-                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding NetworkAdapterName}" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2" TextWrapping="Wrap"/>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Adapter Speed" Style="{StaticResource StatLabel}"/>
+                                    <TextBlock Text="{Binding AdapterSpeed, StringFormat={}{0:F0} Mbps}" FontSize="12" Foreground="#94A3B8" Margin="0,4,0,0"/>
+                                </StackPanel>
 
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Connection Type:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2,12,2"/>
-                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding NetworkConnectionType}" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2"/>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Packet Loss" Style="{StaticResource StatLabel}"/>
+                                    <TextBlock Text="{Binding PacketLoss, StringFormat={}{0:F1}%}" FontSize="12" Foreground="#94A3B8" Margin="0,4,0,0"/>
+                                </StackPanel>
 
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="SSID:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2,12,2"/>
-                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding NetworkSSID}" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2"/>
-
-                                <TextBlock Grid.Row="3" Grid.Column="0" Text="IPv4 Address:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2,12,2"/>
-                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding NetworkIPv4}" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2"/>
-
-                                <TextBlock Grid.Row="4" Grid.Column="0" Text="IPv6 Address:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2,12,2"/>
-                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding NetworkIPv6}" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2" TextWrapping="Wrap"/>
-
-                                <TextBlock Grid.Row="5" Grid.Column="0" Text="Link Speed:" Style="{StaticResource SecondaryText}" FontSize="10" Margin="0,2,12,2"/>
-                                <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource BodyText}" FontSize="10" Margin="0,2">
-                                    <Run Text="{Binding NetworkLinkSpeed, StringFormat={}{0} Mbps}"/>
-                                    <Run Text=" (Signal: "/>
-                                    <Run Text="{Binding NetworkSignalStrength, StringFormat={}{0}%}"/>
-                                    <Run Text=")"/>
-                                </TextBlock>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Quality" Style="{StaticResource StatLabel}"/>
+                                    <TextBlock Text="{Binding ConnectionQuality}" FontSize="12" Foreground="#22C55E" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                                </StackPanel>
                             </Grid>
-                        </Expander>
+                        </Border>
+
+                        <!-- Network Status -->
+                        <TextBlock Text="{Binding NetworkTestStatus}" FontSize="11" Foreground="#64748B" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
             </Grid>
-        </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

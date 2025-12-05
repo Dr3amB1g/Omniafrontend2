@@ -37,6 +37,15 @@ namespace OMNIA.Services
             var curseforge = DetectCurseForge();
             if (curseforge != null) managers.Add(curseforge);
 
+            var wemod = DetectWeMod();
+            if (wemod != null) managers.Add(wemod);
+
+            var bepinex = DetectBepInEx();
+            if (bepinex != null) managers.Add(bepinex);
+
+            var loot = DetectLOOT();
+            if (loot != null) managers.Add(loot);
+
             // Steam Workshop is always "available" if Steam is installed
             var steamWorkshop = DetectSteamWorkshop();
             if (steamWorkshop != null) managers.Add(steamWorkshop);
@@ -364,6 +373,242 @@ namespace OMNIA.Services
             return games;
         }
 
+        /// <summary>
+        /// Gets the set of App IDs that have actual Workshop content (subscribed mods)
+        /// </summary>
+        public HashSet<string> GetGamesWithWorkshopContent()
+        {
+            var appIds = new HashSet<string>();
+
+            if (!_steamService.IsSteamInstalled())
+                return appIds;
+
+            var libraryFolders = _steamService.GetLibraryFolders();
+
+            foreach (var folder in libraryFolders)
+            {
+                var workshopPath = Path.Combine(Path.GetDirectoryName(folder) ?? folder, "workshop", "content");
+                if (!Directory.Exists(workshopPath))
+                    continue;
+
+                try
+                {
+                    var appFolders = Directory.GetDirectories(workshopPath);
+                    foreach (var appFolder in appFolders)
+                    {
+                        var appId = Path.GetFileName(appFolder);
+                        // Only add if there are actually mods subscribed
+                        if (Directory.GetDirectories(appFolder).Length > 0)
+                        {
+                            appIds.Add(appId);
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            return appIds;
+        }
+
+        /// <summary>
+        /// Detects mods installed via Vortex mod manager
+        /// </summary>
+        public List<ModInfo> GetVortexInstalledMods()
+        {
+            var mods = new List<ModInfo>();
+
+            var vortexAppData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Vortex");
+            if (!Directory.Exists(vortexAppData))
+                return mods;
+
+            try
+            {
+                // Vortex stores mods per game in subdirectories
+                // Check for staging folders which contain downloaded/installed mods
+                var gamesPath = vortexAppData;
+                var gameDirectories = Directory.GetDirectories(gamesPath);
+
+                foreach (var gameDir in gameDirectories)
+                {
+                    var gameName = Path.GetFileName(gameDir);
+
+                    // Skip non-game directories
+                    if (gameName.StartsWith(".") || gameName == "temp" || gameName == "downloads")
+                        continue;
+
+                    // Check mods folder
+                    var modsPath = Path.Combine(gameDir, "mods");
+                    if (Directory.Exists(modsPath))
+                    {
+                        try
+                        {
+                            var modFolders = Directory.GetDirectories(modsPath);
+                            foreach (var modFolder in modFolders)
+                            {
+                                var modName = Path.GetFileName(modFolder);
+                                if (string.IsNullOrEmpty(modName) || modName.StartsWith("."))
+                                    continue;
+
+                                var mod = new ModInfo
+                                {
+                                    Id = $"vortex_{gameName}_{modName}",
+                                    Name = CleanModName(modName),
+                                    GameName = FormatGameName(gameName),
+                                    Source = ModManagerType.Vortex,
+                                    IsInstalled = true,
+                                    IsEnabled = true,
+                                    InstallPath = modFolder,
+                                    FileSizeBytes = GetDirectorySize(modFolder),
+                                    IconEmoji = "📦",
+                                    IconColor = "#DA8E35"
+                                };
+
+                                // Try to get version from folder name (many mods include version)
+                                var versionMatch = System.Text.RegularExpressions.Regex.Match(modName, @"[-_]v?(\d+\.?\d*\.?\d*)");
+                                if (versionMatch.Success)
+                                {
+                                    mod.Version = versionMatch.Groups[1].Value;
+                                }
+
+                                mods.Add(mod);
+                            }
+                        }
+                        catch { }
+                    }
+                }
+            }
+            catch { }
+
+            return mods;
+        }
+
+        /// <summary>
+        /// Detects mods installed via Mod Organizer 2
+        /// </summary>
+        public List<ModInfo> GetMO2InstalledMods()
+        {
+            var mods = new List<ModInfo>();
+
+            // Common MO2 installation locations
+            string[] mo2Paths = {
+                @"C:\Modding\MO2",
+                @"C:\MO2",
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ModOrganizer")
+            };
+
+            foreach (var mo2Path in mo2Paths)
+            {
+                if (!Directory.Exists(mo2Path))
+                    continue;
+
+                try
+                {
+                    // MO2 can have multiple instances/profiles
+                    // Check for mods folder directly or in subdirectories
+                    var modsPath = Path.Combine(mo2Path, "mods");
+                    if (Directory.Exists(modsPath))
+                    {
+                        mods.AddRange(ScanMO2ModsFolder(modsPath, "Unknown"));
+                    }
+
+                    // Also check for game-specific instances
+                    var instanceDirs = Directory.GetDirectories(mo2Path);
+                    foreach (var instanceDir in instanceDirs)
+                    {
+                        var instanceModsPath = Path.Combine(instanceDir, "mods");
+                        if (Directory.Exists(instanceModsPath))
+                        {
+                            var gameName = Path.GetFileName(instanceDir);
+                            mods.AddRange(ScanMO2ModsFolder(instanceModsPath, gameName));
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            return mods;
+        }
+
+        private List<ModInfo> ScanMO2ModsFolder(string modsPath, string gameName)
+        {
+            var mods = new List<ModInfo>();
+
+            try
+            {
+                var modFolders = Directory.GetDirectories(modsPath);
+                foreach (var modFolder in modFolders)
+                {
+                    var modName = Path.GetFileName(modFolder);
+                    if (string.IsNullOrEmpty(modName) || modName.StartsWith("."))
+                        continue;
+
+                    // Check if mod is enabled (MO2 uses meta.ini)
+                    var metaIni = Path.Combine(modFolder, "meta.ini");
+                    bool isEnabled = true; // Default to enabled if no meta.ini
+
+                    var mod = new ModInfo
+                    {
+                        Id = $"mo2_{gameName}_{modName}",
+                        Name = CleanModName(modName),
+                        GameName = FormatGameName(gameName),
+                        Source = ModManagerType.ModOrganizer2,
+                        IsInstalled = true,
+                        IsEnabled = isEnabled,
+                        InstallPath = modFolder,
+                        FileSizeBytes = GetDirectorySize(modFolder),
+                        IconEmoji = "📂",
+                        IconColor = "#5865F2"
+                    };
+
+                    // Try to get version from folder name
+                    var versionMatch = System.Text.RegularExpressions.Regex.Match(modName, @"[-_]v?(\d+\.?\d*\.?\d*)");
+                    if (versionMatch.Success)
+                    {
+                        mod.Version = versionMatch.Groups[1].Value;
+                    }
+
+                    mods.Add(mod);
+                }
+            }
+            catch { }
+
+            return mods;
+        }
+
+        private string CleanModName(string folderName)
+        {
+            // Remove version numbers, dashes, underscores for cleaner display
+            var name = folderName;
+
+            // Remove common suffixes like -1.0.0, _v2.1, etc.
+            name = System.Text.RegularExpressions.Regex.Replace(name, @"[-_]v?\d+\.?\d*\.?\d*$", "");
+
+            // Replace underscores and dashes with spaces
+            name = name.Replace("_", " ").Replace("-", " ");
+
+            // Clean up multiple spaces
+            name = System.Text.RegularExpressions.Regex.Replace(name, @"\s+", " ").Trim();
+
+            return string.IsNullOrEmpty(name) ? folderName : name;
+        }
+
+        private string FormatGameName(string rawName)
+        {
+            // Convert directory names like "skyrimspecialedition" to "Skyrim Special Edition"
+            var name = rawName;
+
+            // Insert spaces before capital letters
+            name = System.Text.RegularExpressions.Regex.Replace(name, @"([a-z])([A-Z])", "$1 $2");
+
+            // Replace underscores/dashes
+            name = name.Replace("_", " ").Replace("-", " ");
+
+            // Capitalize first letter of each word
+            name = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(name.ToLower());
+
+            return name;
+        }
+
         public List<ModInfo> GetWorkshopModsForGame(string appId)
         {
             var mods = new List<ModInfo>();
@@ -414,6 +659,170 @@ namespace OMNIA.Services
             }
 
             return mods;
+        }
+
+        public InstalledModManager? DetectWeMod()
+        {
+            var manager = new InstalledModManager
+            {
+                Type = ModManagerType.Manual, // WeMod is its own category, using Manual as placeholder
+                Name = "WeMod",
+                IconEmoji = "🎮",
+                IconColor = "#00D4AA",
+                Description = "Game trainer and mod tool",
+                WebsiteUrl = "https://www.wemod.com/",
+                DownloadUrl = "https://www.wemod.com/"
+            };
+
+            // WeMod installs to LocalAppData
+            var wemodPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WeMod");
+            var wemodExe = Path.Combine(wemodPath, "WeMod.exe");
+
+            if (File.Exists(wemodExe))
+            {
+                manager.IsInstalled = true;
+                manager.ExecutablePath = wemodExe;
+                manager.InstallPath = wemodPath;
+                manager.Version = GetFileVersion(wemodExe);
+            }
+
+            // Check for WeMod via update folder structure
+            if (!manager.IsInstalled && Directory.Exists(wemodPath))
+            {
+                try
+                {
+                    var appDirs = Directory.GetDirectories(wemodPath, "app-*");
+                    if (appDirs.Length > 0)
+                    {
+                        var latestApp = appDirs.OrderByDescending(d => d).First();
+                        var exeInApp = Path.Combine(latestApp, "WeMod.exe");
+                        if (File.Exists(exeInApp))
+                        {
+                            manager.IsInstalled = true;
+                            manager.ExecutablePath = exeInApp;
+                            manager.InstallPath = latestApp;
+                            manager.Version = GetFileVersion(exeInApp);
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            manager.IsRunning = IsProcessRunning("WeMod");
+
+            return manager.IsInstalled ? manager : null;
+        }
+
+        public InstalledModManager? DetectBepInEx()
+        {
+            var manager = new InstalledModManager
+            {
+                Type = ModManagerType.Manual,
+                Name = "BepInEx",
+                IconEmoji = "🔌",
+                IconColor = "#FF6B6B",
+                Description = "Unity game modding framework",
+                WebsiteUrl = "https://github.com/BepInEx/BepInEx",
+                DownloadUrl = "https://github.com/BepInEx/BepInEx/releases"
+            };
+
+            // BepInEx is typically installed per-game, check common game locations
+            // Check for BepInEx in Steam games
+            if (_steamService.IsSteamInstalled())
+            {
+                var steamPath = _steamService.GetSteamPath();
+                if (!string.IsNullOrEmpty(steamPath))
+                {
+                    var libraryFolders = _steamService.GetLibraryFolders();
+                    foreach (var folder in libraryFolders)
+                    {
+                        var commonPath = Path.Combine(Path.GetDirectoryName(folder) ?? folder, "common");
+                        if (Directory.Exists(commonPath))
+                        {
+                            try
+                            {
+                                var gameFolders = Directory.GetDirectories(commonPath);
+                                foreach (var gameFolder in gameFolders)
+                                {
+                                    var bepinexPath = Path.Combine(gameFolder, "BepInEx");
+                                    if (Directory.Exists(bepinexPath))
+                                    {
+                                        manager.IsInstalled = true;
+                                        manager.InstallPath = bepinexPath;
+                                        manager.ModsDirectory = Path.Combine(bepinexPath, "plugins");
+
+                                        // Try to count installed plugins
+                                        var pluginsPath = Path.Combine(bepinexPath, "plugins");
+                                        if (Directory.Exists(pluginsPath))
+                                        {
+                                            try
+                                            {
+                                                manager.InstalledModCount = Directory.GetFiles(pluginsPath, "*.dll", SearchOption.AllDirectories).Length;
+                                            }
+                                            catch { }
+                                        }
+                                        break;
+                                    }
+                                }
+                                if (manager.IsInstalled) break;
+                            }
+                            catch { }
+                        }
+                    }
+                }
+            }
+
+            return manager.IsInstalled ? manager : null;
+        }
+
+        public InstalledModManager? DetectLOOT()
+        {
+            var manager = new InstalledModManager
+            {
+                Type = ModManagerType.Manual,
+                Name = "LOOT",
+                IconEmoji = "📋",
+                IconColor = "#9B59B6",
+                Description = "Load Order Optimisation Tool",
+                WebsiteUrl = "https://loot.github.io/",
+                DownloadUrl = "https://github.com/loot/loot/releases"
+            };
+
+            // LOOT common installation paths
+            string[] possiblePaths = {
+                @"C:\Program Files\LOOT\LOOT.exe",
+                @"C:\Program Files (x86)\LOOT\LOOT.exe",
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LOOT", "LOOT.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "LOOT", "LOOT.exe")
+            };
+
+            foreach (var path in possiblePaths)
+            {
+                if (File.Exists(path))
+                {
+                    manager.IsInstalled = true;
+                    manager.ExecutablePath = path;
+                    manager.InstallPath = Path.GetDirectoryName(path) ?? "";
+                    manager.Version = GetFileVersion(path);
+                    break;
+                }
+            }
+
+            // Check for LOOT data in AppData
+            var lootAppData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LOOT");
+            if (Directory.Exists(lootAppData))
+            {
+                manager.ProfilesDirectory = lootAppData;
+                if (!manager.IsInstalled)
+                {
+                    // LOOT data exists, might be portable installation
+                    manager.IsInstalled = true;
+                }
+            }
+
+            manager.IsRunning = IsProcessRunning("LOOT");
+
+            return manager.IsInstalled ? manager : null;
         }
 
         private bool IsProcessRunning(string processName)

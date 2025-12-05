@@ -1,22 +1,27 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Card Border Style -->
+    <!-- ================================================================ -->
+    <!-- OMNIA PREMIUM CARD SYSTEM - AAA Gaming Aesthetic                 -->
+    <!-- Performance-optimized with cinematic glass effects               -->
+    <!-- ================================================================ -->
+
+    <!-- Base Card Style -->
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource SecondaryBrush}"/>
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="14"/>
         <Setter Property="Padding" Value="20"/>
         <Setter Property="Margin" Value="0,0,0,16"/>
     </Style>
 
-    <!-- Elevated Card (with shadow effect simulation) -->
+    <!-- Elevated Card (with subtle shadow) -->
     <Style x:Key="ElevatedCard" TargetType="Border" BasedOn="{StaticResource Card}">
         <Setter Property="Effect">
             <Setter.Value>
-                <DropShadowEffect Color="Black"
-                                BlurRadius="20"
+                <DropShadowEffect Color="#000000"
+                                BlurRadius="24"
                                 ShadowDepth="0"
-                                Opacity="0.5"/>
+                                Opacity="0.4"/>
             </Setter.Value>
         </Setter>
     </Style>
@@ -24,9 +29,12 @@
     <!-- Interactive Card (for game tiles, etc.) -->
     <Style x:Key="InteractiveCard" TargetType="Border" BasedOn="{StaticResource Card}">
         <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{StaticResource TertiaryBrush}"/>
+                <Setter Property="BorderBrush" Value="#20FF7A00"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -35,6 +43,386 @@
     <Style x:Key="StatCard" TargetType="Border" BasedOn="{StaticResource Card}">
         <Setter Property="Padding" Value="24"/>
         <Setter Property="MinHeight" Value="120"/>
+    </Style>
+
+    <!-- ================================================================ -->
+    <!-- GLASSMORPHISM CARD STYLES - Premium Frosted Glass Effects        -->
+    <!-- Optimized: Using gradient overlays instead of BlurEffect         -->
+    <!-- ================================================================ -->
+
+    <Style x:Key="GlassCard" TargetType="Border">
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#28FFFFFF" Offset="0"/>
+                    <GradientStop Color="#0AFFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#14FFFFFF" Offset="0"/>
+                    <GradientStop Color="#0AFFFFFF" Offset="0.5"/>
+                    <GradientStop Color="#06FFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect Color="#000000" BlurRadius="24" ShadowDepth="0" Opacity="0.25"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Glassmorphism Card with Padding -->
+    <Style x:Key="GlassCardPadded" TargetType="Border" BasedOn="{StaticResource GlassCard}">
+        <Setter Property="Padding" Value="18,16"/>
+    </Style>
+
+    <!-- Large Glass Card for main sections -->
+    <Style x:Key="GlassCardLarge" TargetType="Border" BasedOn="{StaticResource GlassCard}">
+        <Setter Property="Padding" Value="24,20"/>
+        <Setter Property="CornerRadius" Value="16"/>
+    </Style>
+
+    <!-- Glass Card with Orange Accent (top edge glow) -->
+    <Style x:Key="GlassCardOrangeAccent" TargetType="Border" BasedOn="{StaticResource GlassCard}">
+        <Setter Property="BorderBrush">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                    <GradientStop Color="#50FF7A00" Offset="0"/>
+                    <GradientStop Color="#15FFFFFF" Offset="0.15"/>
+                    <GradientStop Color="#08FFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Glass Card with Purple Accent (top edge glow) -->
+    <Style x:Key="GlassCardPurpleAccent" TargetType="Border" BasedOn="{StaticResource GlassCard}">
+        <Setter Property="BorderBrush">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                    <GradientStop Color="#507A3DF0" Offset="0"/>
+                    <GradientStop Color="#15FFFFFF" Offset="0.15"/>
+                    <GradientStop Color="#08FFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Glass Card with Gradient Accent (Orange to Purple top edge) -->
+    <Style x:Key="GlassCardGradientAccent" TargetType="Border" BasedOn="{StaticResource GlassCard}">
+        <Setter Property="BorderBrush">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#40FF7A00" Offset="0"/>
+                    <GradientStop Color="#20E84393" Offset="0.5"/>
+                    <GradientStop Color="#407A3DF0" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ================================================================ -->
+    <!-- PREMIUM TILE STYLE - Interactive cards with hover effects        -->
+    <!-- ================================================================ -->
+    <Style x:Key="PremiumTile" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <TransformGroup>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                    <TranslateTransform Y="0"/>
+                </TransformGroup>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource HoverBrush}"/>
+                <Setter Property="BorderBrush">
+                    <Setter.Value>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#40FF7A00" Offset="0"/>
+                            <GradientStop Color="#407A3DF0" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+            <EventTrigger RoutedEvent="MouseEnter">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="(Border.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"
+                                        To="1.02" Duration="0:0:0.2">
+                            <DoubleAnimation.EasingFunction>
+                                <CubicEase EasingMode="EaseOut"/>
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                        <DoubleAnimation Storyboard.TargetProperty="(Border.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"
+                                        To="1.02" Duration="0:0:0.2">
+                            <DoubleAnimation.EasingFunction>
+                                <CubicEase EasingMode="EaseOut"/>
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                        <DoubleAnimation Storyboard.TargetProperty="(Border.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.Y)"
+                                        To="-4" Duration="0:0:0.2">
+                            <DoubleAnimation.EasingFunction>
+                                <CubicEase EasingMode="EaseOut"/>
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+            <EventTrigger RoutedEvent="MouseLeave">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="(Border.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"
+                                        To="1" Duration="0:0:0.2">
+                            <DoubleAnimation.EasingFunction>
+                                <CubicEase EasingMode="EaseOut"/>
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                        <DoubleAnimation Storyboard.TargetProperty="(Border.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"
+                                        To="1" Duration="0:0:0.2">
+                            <DoubleAnimation.EasingFunction>
+                                <CubicEase EasingMode="EaseOut"/>
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                        <DoubleAnimation Storyboard.TargetProperty="(Border.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.Y)"
+                                        To="0" Duration="0:0:0.2">
+                            <DoubleAnimation.EasingFunction>
+                                <CubicEase EasingMode="EaseOut"/>
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Premium Stat Card with Glow Effect -->
+    <Style x:Key="PremiumStatCard" TargetType="Border">
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#14FFFFFF" Offset="0"/>
+                    <GradientStop Color="#08FFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#20FFFFFF" Offset="0"/>
+                    <GradientStop Color="#08FFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Padding" Value="20"/>
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <TranslateTransform Y="0"/>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <EventTrigger RoutedEvent="MouseEnter">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="(Border.RenderTransform).(TranslateTransform.Y)"
+                                        To="-2" Duration="0:0:0.2">
+                            <DoubleAnimation.EasingFunction>
+                                <CubicEase EasingMode="EaseOut"/>
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+            <EventTrigger RoutedEvent="MouseLeave">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="(Border.RenderTransform).(TranslateTransform.Y)"
+                                        To="0" Duration="0:0:0.2">
+                            <DoubleAnimation.EasingFunction>
+                                <CubicEase EasingMode="EaseOut"/>
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ================================================================ -->
+    <!-- SECTION HEADER STYLE - With accent dot indicator                 -->
+    <!-- ================================================================ -->
+    <Style x:Key="SectionHeaderPanel" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="Margin" Value="0,0,0,12"/>
+    </Style>
+
+    <!-- ================================================================ -->
+    <!-- SKELETON LOADING STYLES - Premium Loading Placeholders           -->
+    <!-- ================================================================ -->
+
+    <!-- Base Skeleton Style -->
+    <Style x:Key="SkeletonBase" TargetType="Border">
+        <Setter Property="Background" Value="#15FFFFFF"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="ClipToBounds" Value="True"/>
+    </Style>
+
+    <!-- Skeleton with Shimmer Effect -->
+    <Style x:Key="SkeletonShimmer" TargetType="Border" BasedOn="{StaticResource SkeletonBase}">
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                    <GradientStop Color="#10FFFFFF" Offset="0"/>
+                    <GradientStop Color="#20FFFFFF" Offset="0.5"/>
+                    <GradientStop Color="#10FFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Skeleton Text Line (for single line text) -->
+    <Style x:Key="SkeletonText" TargetType="Border" BasedOn="{StaticResource SkeletonBase}">
+        <Setter Property="Height" Value="14"/>
+        <Setter Property="CornerRadius" Value="3"/>
+    </Style>
+
+    <!-- Skeleton Title (larger text placeholder) -->
+    <Style x:Key="SkeletonTitle" TargetType="Border" BasedOn="{StaticResource SkeletonBase}">
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="CornerRadius" Value="4"/>
+    </Style>
+
+    <!-- Skeleton Avatar/Circle -->
+    <Style x:Key="SkeletonCircle" TargetType="Border" BasedOn="{StaticResource SkeletonBase}">
+        <Setter Property="Width" Value="40"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="CornerRadius" Value="20"/>
+    </Style>
+
+    <!-- Skeleton Image/Thumbnail -->
+    <Style x:Key="SkeletonImage" TargetType="Border" BasedOn="{StaticResource SkeletonBase}">
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="MinHeight" Value="120"/>
+    </Style>
+
+    <!-- Skeleton Card (Full card placeholder) -->
+    <Style x:Key="SkeletonCard" TargetType="Border">
+        <Setter Property="Background" Value="#08FFFFFF"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="16"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="#10FFFFFF"/>
+    </Style>
+
+    <!-- Skeleton Button -->
+    <Style x:Key="SkeletonButton" TargetType="Border" BasedOn="{StaticResource SkeletonBase}">
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Width" Value="100"/>
+    </Style>
+
+    <!-- Skeleton Stat Value -->
+    <Style x:Key="SkeletonStat" TargetType="Border" BasedOn="{StaticResource SkeletonBase}">
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Width" Value="80"/>
+        <Setter Property="CornerRadius" Value="4"/>
+    </Style>
+
+    <!-- ================================================================ -->
+    <!-- TOAST NOTIFICATION STYLES - Slide-in Notifications               -->
+    <!-- ================================================================ -->
+
+    <!-- Base Toast Style -->
+    <Style x:Key="ToastBase" TargetType="Border">
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#F0181C24" Offset="0"/>
+                    <GradientStop Color="#F01A1F28" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="#25FFFFFF"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="16,12"/>
+        <Setter Property="MinWidth" Value="300"/>
+        <Setter Property="MaxWidth" Value="400"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect Color="#000000" BlurRadius="20" ShadowDepth="4" Opacity="0.4"/>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="RenderTransformOrigin" Value="1,0.5"/>
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <TranslateTransform X="0"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Success Toast (Green accent) -->
+    <Style x:Key="ToastSuccess" TargetType="Border" BasedOn="{StaticResource ToastBase}">
+        <Setter Property="BorderBrush">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#4022C55E" Offset="0"/>
+                    <GradientStop Color="#2022C55E" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Error Toast (Red accent) -->
+    <Style x:Key="ToastError" TargetType="Border" BasedOn="{StaticResource ToastBase}">
+        <Setter Property="BorderBrush">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#40EF4444" Offset="0"/>
+                    <GradientStop Color="#20EF4444" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Warning Toast (Orange accent) -->
+    <Style x:Key="ToastWarning" TargetType="Border" BasedOn="{StaticResource ToastBase}">
+        <Setter Property="BorderBrush">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#40FF7A00" Offset="0"/>
+                    <GradientStop Color="#20FF7A00" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Info Toast (Purple accent) -->
+    <Style x:Key="ToastInfo" TargetType="Border" BasedOn="{StaticResource ToastBase}">
+        <Setter Property="BorderBrush">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#407A3DF0" Offset="0"/>
+                    <GradientStop Color="#207A3DF0" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Custom Expander Style for Accessories -->

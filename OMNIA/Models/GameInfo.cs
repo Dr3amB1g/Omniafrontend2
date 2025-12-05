@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows.Media;
 
@@ -87,6 +89,44 @@ namespace OMNIA.Models
             }
         }
         public string FavoriteIcon => IsFavorite ? "⭐" : "☆";
+
+        // Categories/Tags
+        private List<GameCategory> _categories = new List<GameCategory>();
+        public List<GameCategory> Categories
+        {
+            get => _categories;
+            set
+            {
+                _categories = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasCategories));
+                OnPropertyChanged(nameof(CategoryDisplay));
+            }
+        }
+        public bool HasCategories => _categories.Count > 0;
+        public string CategoryDisplay => _categories.Count > 0
+            ? string.Join(" ", _categories.Select(c => c.Icon))
+            : "";
+
+        // Workshop/Modding Support
+        public bool HasWorkshopSupport { get; set; }
+
+        // Update Tracking
+        private bool _hasUpdate;
+        public bool HasUpdate
+        {
+            get => _hasUpdate;
+            set
+            {
+                if (_hasUpdate != value)
+                {
+                    _hasUpdate = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(UpdateIcon));
+                }
+            }
+        }
+        public string UpdateIcon => HasUpdate ? "🔄" : "";
 
         private string FormatSize(long bytes)
         {

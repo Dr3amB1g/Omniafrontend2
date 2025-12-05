@@ -31,7 +31,7 @@ namespace OMNIA.ViewModels
             }
         }
 
-        private string _statusText;
+        private string _statusText = string.Empty;
         public string StatusText
         {
             get => _statusText;
@@ -327,6 +327,117 @@ namespace OMNIA.ViewModels
             set { _isOldFilesExpanded = value; OnPropertyChanged(); }
         }
 
+        // ═══════════════════════════════════════════════════════════════════════
+        // DASHBOARD PROPERTIES (NEW UI)
+        // ═══════════════════════════════════════════════════════════════════════
+
+        private int _selectedTabIndex = 0;
+        public int SelectedTabIndex
+        {
+            get => _selectedTabIndex;
+            set { _selectedTabIndex = value; OnPropertyChanged(); }
+        }
+
+        // Primary Drive Summary for Dashboard
+        public double PrimaryDriveUsedPercentage => Drives.FirstOrDefault()?.UsedPercentage ?? 0;
+        public string PrimaryDriveSummary => Drives.FirstOrDefault() is { } d
+            ? $"{d.UsedSpaceFormatted} of {d.TotalSpaceFormatted} used on {d.DriveLetter}"
+            : "No drives detected";
+
+        // Startup Summary for Dashboard
+        public int EnabledStartupCount => StartupPrograms.Count(p => p.IsEnabled);
+        public int HighImpactStartupCount => StartupPrograms.Count(p => p.IsEnabled && p.ImpactLevel == "High");
+
+        // Health Score Calculation
+        public int HealthScore
+        {
+            get
+            {
+                int score = 100;
+
+                // Deduct for high drive usage
+                var primaryDrive = Drives.FirstOrDefault();
+                if (primaryDrive != null)
+                {
+                    if (primaryDrive.UsedPercentage > 90) score -= 30;
+                    else if (primaryDrive.UsedPercentage > 80) score -= 20;
+                    else if (primaryDrive.UsedPercentage > 70) score -= 10;
+                }
+
+                // Deduct for high impact startups
+                score -= Math.Min(HighImpactStartupCount * 5, 20);
+
+                // Deduct for many desktop items
+                if (TotalDesktopItems > 50) score -= 10;
+                else if (TotalDesktopItems > 30) score -= 5;
+
+                // Deduct for large files/duplicates found
+                var totalLargeFiles = Drives.Sum(d => d.DeepAnalysis?.LargeFiles.Count ?? 0);
+                var totalDuplicates = Drives.Sum(d => d.DeepAnalysis?.DuplicateGroups.Count ?? 0);
+                score -= Math.Min(totalLargeFiles, 10);
+                score -= Math.Min(totalDuplicates * 2, 10);
+
+                return Math.Max(0, Math.Min(100, score));
+            }
+        }
+
+        public string HealthStatus
+        {
+            get
+            {
+                var score = HealthScore;
+                if (score >= 90) return "Excellent - Your PC is well optimized";
+                if (score >= 70) return "Good - Minor improvements possible";
+                if (score >= 50) return "Fair - Some cleanup recommended";
+                return "Needs Attention - Optimization recommended";
+            }
+        }
+
+        public System.Windows.Media.Brush HealthScoreColor
+        {
+            get
+            {
+                var score = HealthScore;
+                if (score >= 90) return new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(76, 175, 80));   // Green
+                if (score >= 70) return new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(139, 195, 74)); // Light Green
+                if (score >= 50) return new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(255, 152, 0));  // Orange
+                return new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(244, 67, 54)); // Red
+            }
+        }
+
+        // Health ring offset for progress display (100 - score)
+        public double HealthScoreOffset => 100 - HealthScore;
+
+        // Recommendations
+        public int RecommendationCount
+        {
+            get
+            {
+                int count = 0;
+                if (HasLargeFilesRecommendation) count++;
+                if (HasDuplicatesRecommendation) count++;
+                if (HasHighImpactStartupRecommendation) count++;
+                return count;
+            }
+        }
+
+        public bool HasLargeFilesRecommendation => Drives.Any(d => d.DeepAnalysis?.LargeFiles.Count > 0);
+        public bool HasDuplicatesRecommendation => Drives.Any(d => d.DeepAnalysis?.DuplicateGroups.Count > 0);
+        public bool HasHighImpactStartupRecommendation => HighImpactStartupCount > 0;
+        public bool HasNoRecommendations => RecommendationCount == 0;
+
+        public int LargeFilesCount => Drives.Sum(d => d.DeepAnalysis?.LargeFiles.Count ?? 0);
+        public string LargeFilesTotalSize => FormatBytes(Drives.Sum(d => d.DeepAnalysis?.TotalLargeFilesSize ?? 0));
+
+        public int DuplicateGroupsCount => Drives.Sum(d => d.DeepAnalysis?.DuplicateGroups.Count ?? 0);
+        public string DuplicatesTotalSize => FormatBytes(Drives.Sum(d => d.DeepAnalysis?.TotalDuplicatesSize ?? 0));
+
+        // Tab Navigation Commands
+        public ICommand GoToStorageTabCommand { get; }
+        public ICommand GoToStartupTabCommand { get; }
+        public ICommand GoToDesktopTabCommand { get; }
+        public ICommand AnalyzeDrivesCommand { get; }
+
         public PCOrganizerViewModel()
         {
             _organizerService = new PCOrganizerService();
@@ -371,6 +482,12 @@ namespace OMNIA.ViewModels
             DeleteDuplicateGroupCommand = new RelayCommand(async param => await DeleteDuplicateGroup(param));
             DeleteLargeFolderCommand = new RelayCommand(async param => await DeleteLargeFolder(param));
             OpenFileLocationCommand = new RelayCommand(param => OpenFileLocation(param as string));
+
+            // Tab Navigation Commands
+            GoToStorageTabCommand = new RelayCommand(_ => SelectedTabIndex = 1);
+            GoToStartupTabCommand = new RelayCommand(_ => SelectedTabIndex = 3);
+            GoToDesktopTabCommand = new RelayCommand(_ => SelectedTabIndex = 2);
+            AnalyzeDrivesCommand = new RelayCommand(_ => AnalyzeAllDrives());
 
             StatusText = "Ready to optimize your PC";
 
@@ -1341,6 +1458,42 @@ namespace OMNIA.ViewModels
             {
                 MessageBox.Show($"Could not open location: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        #endregion
+
+        #region Dashboard Methods
+
+        private void AnalyzeAllDrives()
+        {
+            foreach (var drive in Drives)
+            {
+                if (drive.DeepAnalysis == null)
+                {
+                    _ = DeepAnalyzeDrive(drive);
+                    break; // Analyze one at a time
+                }
+            }
+        }
+
+        public void RefreshDashboardProperties()
+        {
+            OnPropertyChanged(nameof(PrimaryDriveUsedPercentage));
+            OnPropertyChanged(nameof(PrimaryDriveSummary));
+            OnPropertyChanged(nameof(EnabledStartupCount));
+            OnPropertyChanged(nameof(HighImpactStartupCount));
+            OnPropertyChanged(nameof(HealthScore));
+            OnPropertyChanged(nameof(HealthStatus));
+            OnPropertyChanged(nameof(HealthScoreColor));
+            OnPropertyChanged(nameof(RecommendationCount));
+            OnPropertyChanged(nameof(HasLargeFilesRecommendation));
+            OnPropertyChanged(nameof(HasDuplicatesRecommendation));
+            OnPropertyChanged(nameof(HasHighImpactStartupRecommendation));
+            OnPropertyChanged(nameof(HasNoRecommendations));
+            OnPropertyChanged(nameof(LargeFilesCount));
+            OnPropertyChanged(nameof(LargeFilesTotalSize));
+            OnPropertyChanged(nameof(DuplicateGroupsCount));
+            OnPropertyChanged(nameof(DuplicatesTotalSize));
         }
 
         #endregion

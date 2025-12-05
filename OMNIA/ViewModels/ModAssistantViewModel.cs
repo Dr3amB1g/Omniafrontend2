@@ -20,9 +20,8 @@ namespace OMNIA.ViewModels
         // Collections
         public ObservableCollection<InstalledModManager> ModManagers { get; } = new ObservableCollection<InstalledModManager>();
         public ObservableCollection<GameInfo> Games { get; } = new ObservableCollection<GameInfo>();
-        public ObservableCollection<ModInfo> AvailableMods { get; } = new ObservableCollection<ModInfo>();
         public ObservableCollection<ModInfo> InstalledMods { get; } = new ObservableCollection<ModInfo>();
-        public ObservableCollection<ModInfo> FilteredMods { get; } = new ObservableCollection<ModInfo>();
+        public ObservableCollection<ModInfo> WorkshopMods { get; } = new ObservableCollection<ModInfo>();
 
         // Loading state
         private bool _isLoading = true;
@@ -49,48 +48,7 @@ namespace OMNIA.ViewModels
                 if (SetProperty(ref _selectedGame, value))
                 {
                     OnGameSelected();
-                }
-            }
-        }
-
-        // Selected mod manager
-        private InstalledModManager? _selectedModManager;
-        public InstalledModManager? SelectedModManager
-        {
-            get => _selectedModManager;
-            set
-            {
-                if (SetProperty(ref _selectedModManager, value))
-                {
-                    OnModManagerSelected();
-                }
-            }
-        }
-
-        // Selected category filter
-        private ModCategory _selectedCategory = ModCategory.All;
-        public ModCategory SelectedCategory
-        {
-            get => _selectedCategory;
-            set
-            {
-                if (SetProperty(ref _selectedCategory, value))
-                {
-                    FilterMods();
-                }
-            }
-        }
-
-        // Search text
-        private string _searchText = string.Empty;
-        public string SearchText
-        {
-            get => _searchText;
-            set
-            {
-                if (SetProperty(ref _searchText, value))
-                {
-                    FilterMods();
+                    OnPropertyChanged(nameof(CanOpenWorkshop));
                 }
             }
         }
@@ -114,8 +72,47 @@ namespace OMNIA.ViewModels
         public int ModManagersFound
         {
             get => _modManagersFound;
-            set => SetProperty(ref _modManagersFound, value);
+            set
+            {
+                SetProperty(ref _modManagersFound, value);
+                OnPropertyChanged(nameof(HasNoModManagers));
+            }
         }
+
+        // Workshop stats
+        private int _workshopModCount;
+        public int WorkshopModCount
+        {
+            get => _workshopModCount;
+            set => SetProperty(ref _workshopModCount, value);
+        }
+
+        private long _workshopTotalSize;
+        public long WorkshopTotalSize
+        {
+            get => _workshopTotalSize;
+            set
+            {
+                SetProperty(ref _workshopTotalSize, value);
+                OnPropertyChanged(nameof(WorkshopSizeFormatted));
+            }
+        }
+
+        public string WorkshopSizeFormatted
+        {
+            get
+            {
+                if (_workshopTotalSize < 1024) return $"{_workshopTotalSize} B";
+                if (_workshopTotalSize < 1024 * 1024) return $"{_workshopTotalSize / 1024.0:F1} KB";
+                if (_workshopTotalSize < 1024 * 1024 * 1024) return $"{_workshopTotalSize / (1024.0 * 1024.0):F1} MB";
+                return $"{_workshopTotalSize / (1024.0 * 1024.0 * 1024.0):F2} GB";
+            }
+        }
+
+        // Computed properties
+        public bool HasNoModManagers => ModManagersFound == 0;
+        public bool HasWorkshopMods => WorkshopMods.Count > 0;
+        public bool CanOpenWorkshop => SelectedGame?.Launcher == GameLauncher.Steam;
 
         // Warning visibility
         private bool _showBanWarning = true;
@@ -125,22 +122,11 @@ namespace OMNIA.ViewModels
             set => SetProperty(ref _showBanWarning, value);
         }
 
-        // View state
-        private bool _showModManagersSection = true;
-        public bool ShowModManagersSection
-        {
-            get => _showModManagersSection;
-            set => SetProperty(ref _showModManagersSection, value);
-        }
-
         // Commands
         public RelayCommand RefreshCommand { get; }
-        public RelayCommand InstallModCommand { get; }
         public RelayCommand UninstallModCommand { get; }
         public RelayCommand ToggleModCommand { get; }
         public RelayCommand OpenModManagerCommand { get; }
-        public RelayCommand OpenModPageCommand { get; }
-        public RelayCommand FilterByCategoryCommand { get; }
         public RelayCommand DismissWarningCommand { get; }
         public RelayCommand OpenWorkshopCommand { get; }
 
@@ -152,12 +138,9 @@ namespace OMNIA.ViewModels
 
             // Initialize commands
             RefreshCommand = new RelayCommand(_ => Task.Run(() => LoadData()));
-            InstallModCommand = new RelayCommand(InstallMod);
             UninstallModCommand = new RelayCommand(UninstallMod);
             ToggleModCommand = new RelayCommand(ToggleMod);
             OpenModManagerCommand = new RelayCommand(OpenModManager);
-            OpenModPageCommand = new RelayCommand(OpenModPage);
-            FilterByCategoryCommand = new RelayCommand(FilterByCategory);
             DismissWarningCommand = new RelayCommand(_ => ShowBanWarning = false);
             OpenWorkshopCommand = new RelayCommand(OpenWorkshop);
 
@@ -186,34 +169,56 @@ namespace OMNIA.ViewModels
                         ModManagers.Add(manager);
                     }
                     ModManagersFound = managers.Count;
-                    StatusText = "Loading games...";
+                    StatusText = "Scanning for Workshop content...";
                 });
 
-                // Load games
-                var games = _gameService.GetAllGames()
-                    .OrderBy(g => g.Name)
+                // Get games that actually have Workshop content (subscribed mods)
+                var gamesWithWorkshop = _modDetectionService.GetGamesWithWorkshopContent();
+
+                // Load all games
+                var allGames = _gameService.GetAllGames().ToList();
+
+                // Filter to only show:
+                // 1. Steam games that have Workshop content (subscribed mods)
+                // 2. Or games that might have mods from other managers
+                var moddableGames = allGames
+                    .Where(g =>
+                        // Steam games with actual Workshop content
+                        (g.Launcher == GameLauncher.Steam && gamesWithWorkshop.Contains(g.AppId)) ||
+                        // Keep a few popular moddable games even without workshop mods
+                        IsKnownModdableGame(g.Name))
+                    .OrderByDescending(g => g.Launcher == GameLauncher.Steam && gamesWithWorkshop.Contains(g.AppId))
+                    .ThenBy(g => g.Name)
                     .ToList();
 
                 _dispatcher.Invoke(() =>
                 {
                     Games.Clear();
-                    foreach (var game in games)
+                    foreach (var game in moddableGames)
                     {
+                        // Only mark as Workshop support if actually has workshop content
+                        if (game.Launcher == GameLauncher.Steam && gamesWithWorkshop.Contains(game.AppId))
+                        {
+                            game.HasWorkshopSupport = true;
+                        }
                         Games.Add(game);
                     }
 
-                    // Select first game by default
-                    if (Games.Count > 0)
-                    {
-                        SelectedGame = Games[0];
-                    }
+                    // Select first game with Workshop support, or first game
+                    SelectedGame = Games.FirstOrDefault(g => g.HasWorkshopSupport) ?? Games.FirstOrDefault();
 
-                    StatusText = $"Found {ModManagersFound} mod managers, {Games.Count} games";
-                    IsLoading = false;
+                    StatusText = "Loading installed mods...";
                 });
 
-                // Load sample/demo mods for UI (in a real app, this would come from APIs)
-                LoadSampleMods();
+                // Load actual installed mods from mod managers
+                LoadInstalledMods();
+
+                _dispatcher.Invoke(() =>
+                {
+                    var modsFound = InstalledMods.Count;
+                    StatusText = $"Found {ModManagersFound} mod managers, {Games.Count} moddable games, {modsFound} mods";
+                    IsLoading = false;
+                });
             }
             catch (Exception ex)
             {
@@ -225,192 +230,81 @@ namespace OMNIA.ViewModels
             }
         }
 
-        private void LoadSampleMods()
+        private bool IsKnownModdableGame(string gameName)
         {
-            // Sample mods to demonstrate UI - in production, these would come from actual APIs
-            var sampleMods = new List<ModInfo>
+            // List of known popular moddable games (even without Workshop)
+            var moddableGames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                new ModInfo
-                {
-                    Id = "1",
-                    Name = "Cyber Engine Tweaks",
-                    ShortDescription = "Essential scripting framework for modding",
-                    Description = "Cyber Engine Tweaks (CET) is a framework to script mods using Lua with access to all game systems.",
-                    Author = "yamashi",
-                    Version = "1.28.1",
-                    Rating = 4.9,
-                    DownloadCount = 2_300_000,
-                    Category = ModCategory.Utilities,
-                    Source = ModManagerType.NexusMods,
-                    IconEmoji = "🔧",
-                    IconColor = "#FF6B35"
-                },
-                new ModInfo
-                {
-                    Id = "2",
-                    Name = "HD Reworked Project",
-                    ShortDescription = "High-quality texture overhaul",
-                    Description = "Complete texture overhaul with 4K/8K textures for all game assets.",
-                    Author = "HalkHogan",
-                    Version = "3.2.1",
-                    Rating = 4.8,
-                    DownloadCount = 1_800_000,
-                    Category = ModCategory.Graphics,
-                    Source = ModManagerType.NexusMods,
-                    IconEmoji = "🎨",
-                    IconColor = "#8B5CF6"
-                },
-                new ModInfo
-                {
-                    Id = "3",
-                    Name = "Performance Optimizer",
-                    ShortDescription = "Optimize game performance and FPS",
-                    Description = "Comprehensive performance optimization mod with configurable settings.",
-                    Author = "Performance Team",
-                    Version = "2.0.5",
-                    Rating = 4.7,
-                    DownloadCount = 950_000,
-                    Category = ModCategory.Fixes,
-                    Source = ModManagerType.NexusMods,
-                    IconEmoji = "⚡",
-                    IconColor = "#10B981"
-                },
-                new ModInfo
-                {
-                    Id = "4",
-                    Name = "Better Lighting",
-                    ShortDescription = "Enhanced lighting and atmosphere",
-                    Description = "Overhauls the game's lighting system for more realistic and immersive visuals.",
-                    Author = "LightMaster",
-                    Version = "1.5.0",
-                    Rating = 4.6,
-                    DownloadCount = 720_000,
-                    Category = ModCategory.Graphics,
-                    Source = ModManagerType.NexusMods,
-                    IconEmoji = "🌃",
-                    IconColor = "#F59E0B"
-                },
-                new ModInfo
-                {
-                    Id = "5",
-                    Name = "UI Overhaul",
-                    ShortDescription = "Complete user interface redesign",
-                    Description = "Modern, clean UI with better readability and customization options.",
-                    Author = "UIDesigner",
-                    Version = "4.0.0",
-                    Rating = 4.5,
-                    DownloadCount = 500_000,
-                    Category = ModCategory.UI,
-                    Source = ModManagerType.NexusMods,
-                    IconEmoji = "🖼️",
-                    IconColor = "#EC4899"
-                },
-                new ModInfo
-                {
-                    Id = "6",
-                    Name = "Immersive Sounds",
-                    ShortDescription = "High-quality audio replacement",
-                    Description = "Replaces in-game sounds with high-fidelity recordings.",
-                    Author = "AudioEnthusiast",
-                    Version = "2.3.0",
-                    Rating = 4.4,
-                    DownloadCount = 300_000,
-                    Category = ModCategory.Audio,
-                    Source = ModManagerType.NexusMods,
-                    IconEmoji = "🔊",
-                    IconColor = "#06B6D4"
-                },
-                new ModInfo
-                {
-                    Id = "7",
-                    Name = "Gameplay Rebalance",
-                    ShortDescription = "Balanced difficulty and progression",
-                    Description = "Rebalances game mechanics for a more challenging and rewarding experience.",
-                    Author = "BalanceMod",
-                    Version = "3.1.2",
-                    Rating = 4.3,
-                    DownloadCount = 280_000,
-                    Category = ModCategory.Gameplay,
-                    Source = ModManagerType.NexusMods,
-                    IconEmoji = "⚖️",
-                    IconColor = "#84CC16"
-                },
-                new ModInfo
-                {
-                    Id = "8",
-                    Name = "Bug Fix Compilation",
-                    ShortDescription = "Fixes numerous bugs and issues",
-                    Description = "Community-compiled bug fixes addressing hundreds of known issues.",
-                    Author = "Community",
-                    Version = "5.0.0",
-                    Rating = 4.9,
-                    DownloadCount = 1_200_000,
-                    Category = ModCategory.Fixes,
-                    Source = ModManagerType.NexusMods,
-                    IconEmoji = "🐛",
-                    IconColor = "#EF4444"
-                }
+                "Skyrim", "Skyrim Special Edition", "Fallout 4", "Fallout New Vegas",
+                "Fallout 3", "Oblivion", "Morrowind", "Cyberpunk 2077",
+                "The Witcher 3", "Witcher 3", "Baldur's Gate 3", "Elden Ring",
+                "Minecraft", "Stardew Valley", "RimWorld", "Valheim",
+                "Mount & Blade II: Bannerlord", "Bannerlord"
             };
 
-            // Sample installed mods
-            var installedSampleMods = new List<ModInfo>
+            return moddableGames.Any(g => gameName.Contains(g, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private void LoadInstalledMods()
+        {
+            var allMods = new List<ModInfo>();
+
+            // Load mods from Vortex
+            try
             {
-                new ModInfo
+                var vortexMods = _modDetectionService.GetVortexInstalledMods();
+                allMods.AddRange(vortexMods);
+            }
+            catch { }
+
+            // Load mods from MO2
+            try
+            {
+                var mo2Mods = _modDetectionService.GetMO2InstalledMods();
+                allMods.AddRange(mo2Mods);
+            }
+            catch { }
+
+            // Load Workshop mods for all games with workshop content
+            try
+            {
+                var workshopGames = _modDetectionService.GetSteamWorkshopGames();
+                foreach (var game in workshopGames)
                 {
-                    Id = "1",
-                    Name = "Cyber Engine Tweaks",
-                    Version = "1.28.1",
-                    IsInstalled = true,
-                    IsEnabled = true,
-                    InstalledDate = DateTime.Now.AddDays(-30),
-                    IconEmoji = "🔧",
-                    IconColor = "#FF6B35",
-                    Source = ModManagerType.Vortex
-                },
-                new ModInfo
-                {
-                    Id = "2",
-                    Name = "HD Reworked Project",
-                    Version = "3.2.1",
-                    IsInstalled = true,
-                    IsEnabled = true,
-                    InstalledDate = DateTime.Now.AddDays(-15),
-                    IconEmoji = "🎨",
-                    IconColor = "#8B5CF6",
-                    Source = ModManagerType.Vortex
-                },
-                new ModInfo
-                {
-                    Id = "3",
-                    Name = "Performance Optimizer",
-                    Version = "2.0.5",
-                    IsInstalled = true,
-                    IsEnabled = false,
-                    InstalledDate = DateTime.Now.AddDays(-7),
-                    IconEmoji = "⚡",
-                    IconColor = "#10B981",
-                    Source = ModManagerType.Manual
+                    var workshopMods = _modDetectionService.GetWorkshopModsForGame(game.AppId);
+                    foreach (var mod in workshopMods)
+                    {
+                        // Try to match game name
+                        var matchingGame = Games.FirstOrDefault(g => g.AppId == game.AppId);
+                        if (matchingGame != null)
+                        {
+                            mod.GameName = matchingGame.Name;
+                        }
+                        allMods.Add(mod);
+                    }
                 }
-            };
+            }
+            catch { }
 
             _dispatcher.Invoke(() =>
             {
-                AvailableMods.Clear();
-                foreach (var mod in sampleMods)
-                {
-                    AvailableMods.Add(mod);
-                }
-
                 InstalledMods.Clear();
-                foreach (var mod in installedSampleMods)
+
+                // Remove duplicates and add to collection
+                var uniqueMods = allMods
+                    .GroupBy(m => m.InstallPath)
+                    .Select(g => g.First())
+                    .OrderBy(m => m.GameName)
+                    .ThenBy(m => m.Name)
+                    .ToList();
+
+                foreach (var mod in uniqueMods)
                 {
                     InstalledMods.Add(mod);
                 }
 
                 TotalModsInstalled = InstalledMods.Count;
                 EnabledModsCount = InstalledMods.Count(m => m.IsEnabled);
-
-                FilterMods();
             });
         }
 
@@ -418,103 +312,32 @@ namespace OMNIA.ViewModels
         {
             if (SelectedGame == null) return;
 
-            // Load mods specific to this game
-            // In a real implementation, this would query the mod detection service
-            // or an API for mods related to this specific game
+            _dispatcher.Invoke(() =>
+            {
+                WorkshopMods.Clear();
+                WorkshopModCount = 0;
+                WorkshopTotalSize = 0;
+            });
 
-            // For Steam games with Workshop support
-            if (SelectedGame.Launcher == GameLauncher.Steam)
+            // For Steam games with Workshop support, load workshop mods
+            if (SelectedGame.Launcher == GameLauncher.Steam && !string.IsNullOrEmpty(SelectedGame.AppId))
             {
                 var workshopMods = _modDetectionService.GetWorkshopModsForGame(SelectedGame.AppId);
 
                 _dispatcher.Invoke(() =>
                 {
-                    // Add workshop mods to installed list if any
+                    long totalSize = 0;
                     foreach (var mod in workshopMods)
                     {
                         mod.GameName = SelectedGame.Name;
-                        if (!InstalledMods.Any(m => m.Id == mod.Id && m.Source == ModManagerType.SteamWorkshop))
-                        {
-                            InstalledMods.Add(mod);
-                        }
+                        WorkshopMods.Add(mod);
+                        totalSize += mod.FileSizeBytes;
                     }
 
-                    TotalModsInstalled = InstalledMods.Count;
-                    EnabledModsCount = InstalledMods.Count(m => m.IsEnabled);
+                    WorkshopModCount = WorkshopMods.Count;
+                    WorkshopTotalSize = totalSize;
+                    OnPropertyChanged(nameof(HasWorkshopMods));
                 });
-            }
-
-            FilterMods();
-        }
-
-        private void OnModManagerSelected()
-        {
-            // Could filter mods by selected mod manager
-            FilterMods();
-        }
-
-        private void FilterMods()
-        {
-            _dispatcher.Invoke(() =>
-            {
-                FilteredMods.Clear();
-
-                IEnumerable<ModInfo> mods = AvailableMods;
-
-                // Filter by category
-                if (SelectedCategory != ModCategory.All)
-                {
-                    mods = mods.Where(m => m.Category == SelectedCategory);
-                }
-
-                // Filter by search text
-                if (!string.IsNullOrWhiteSpace(SearchText))
-                {
-                    var searchLower = SearchText.ToLowerInvariant();
-                    mods = mods.Where(m =>
-                        m.Name.ToLowerInvariant().Contains(searchLower) ||
-                        m.ShortDescription.ToLowerInvariant().Contains(searchLower) ||
-                        m.Author.ToLowerInvariant().Contains(searchLower));
-                }
-
-                foreach (var mod in mods)
-                {
-                    FilteredMods.Add(mod);
-                }
-            });
-        }
-
-        private void FilterByCategory(object? parameter)
-        {
-            if (parameter is string categoryName)
-            {
-                if (Enum.TryParse<ModCategory>(categoryName, out var category))
-                {
-                    SelectedCategory = category;
-                }
-            }
-        }
-
-        private void InstallMod(object? parameter)
-        {
-            if (parameter is ModInfo mod)
-            {
-                // In a real implementation, this would download and install the mod
-                // For now, we'll just mark it as installed
-
-                mod.IsInstalled = true;
-                mod.IsEnabled = true;
-                mod.InstalledDate = DateTime.Now;
-
-                if (!InstalledMods.Any(m => m.Id == mod.Id))
-                {
-                    InstalledMods.Add(mod);
-                }
-
-                TotalModsInstalled = InstalledMods.Count;
-                EnabledModsCount = InstalledMods.Count(m => m.IsEnabled);
-
-                StatusText = $"Installed {mod.Name}";
             }
         }
 
@@ -562,29 +385,28 @@ namespace OMNIA.ViewModels
                         FileName = manager.ExecutablePath,
                         UseShellExecute = true
                     });
+                    StatusText = $"Opened {manager.Name}";
                 }
                 catch (Exception ex)
                 {
                     StatusText = $"Failed to open {manager.Name}: {ex.Message}";
                 }
             }
-        }
-
-        private void OpenModPage(object? parameter)
-        {
-            if (parameter is ModInfo mod && !string.IsNullOrEmpty(mod.SourceUrl))
+            else if (parameter is InstalledModManager m)
             {
-                try
+                // For managers without executable (like Steam Workshop), open website
+                if (!string.IsNullOrEmpty(m.WebsiteUrl))
                 {
-                    Process.Start(new ProcessStartInfo
+                    try
                     {
-                        FileName = mod.SourceUrl,
-                        UseShellExecute = true
-                    });
-                }
-                catch (Exception ex)
-                {
-                    StatusText = $"Failed to open mod page: {ex.Message}";
+                        Process.Start(new ProcessStartInfo
+                        {
+                            FileName = m.WebsiteUrl,
+                            UseShellExecute = true
+                        });
+                        StatusText = $"Opened {m.Name} website";
+                    }
+                    catch { }
                 }
             }
         }
@@ -602,6 +424,7 @@ namespace OMNIA.ViewModels
                         FileName = workshopUrl,
                         UseShellExecute = true
                     });
+                    StatusText = $"Opened Workshop for {SelectedGame.Name}";
                 }
                 catch (Exception ex)
                 {

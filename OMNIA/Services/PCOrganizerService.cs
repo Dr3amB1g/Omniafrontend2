@@ -741,7 +741,7 @@ namespace OMNIA.Services
                             currentUserKey.DeleteValue(program.Name);
 
                             var backupKey = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\OMNIA\DisabledStartup");
-                            backupKey?.SetValue(program.Name, value);
+                            if (value != null) backupKey?.SetValue(program.Name, value);
                             backupKey?.Close();
 
                             program.IsEnabled = false;
@@ -781,7 +781,7 @@ namespace OMNIA.Services
                             localMachineKey.DeleteValue(program.Name);
 
                             var backupKey = Registry.LocalMachine.CreateSubKey(@"SOFTWARE\OMNIA\DisabledStartup");
-                            backupKey?.SetValue(program.Name, value);
+                            if (value != null) backupKey?.SetValue(program.Name, value);
                             backupKey?.Close();
 
                             program.IsEnabled = false;

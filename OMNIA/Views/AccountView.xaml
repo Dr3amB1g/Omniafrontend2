@@ -3,441 +3,479 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Background="Transparent">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
-                  HorizontalScrollBarVisibility="Disabled">
-        <Grid>
+    <Page.Resources>
+        <!-- V2 Card -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="#0A0A0C"/>
+            <Setter Property="BorderBrush" Value="#1E1E22"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="24"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
+        </Style>
+
+        <!-- V2 Link Button -->
+        <Style x:Key="LinkBtn" TargetType="Button">
+            <Setter Property="Background" Value="#08FFFFFF"/>
+            <Setter Property="Foreground" Value="#F8FAFC"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#12FFFFFF"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#20FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Primary Button -->
+        <Style x:Key="PrimaryBtn" TargetType="Button">
+            <Setter Property="Background" Value="#FF6B00"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF8533"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary Button -->
+        <Style x:Key="SecBtn" TargetType="Button">
+            <Setter Property="Background" Value="#15FFFFFF"/>
+            <Setter Property="Foreground" Value="#F8FAFC"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}"
+                                BorderBrush="#1E1E22" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#20FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- TextBox Style -->
+        <Style x:Key="InputBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#08FFFFFF"/>
+            <Setter Property="Foreground" Value="#F8FAFC"/>
+            <Setter Property="BorderBrush" Value="#1E1E22"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="32,24">
             <!-- Not Logged In View -->
             <Grid x:Name="LoginPanel" Visibility="Visible">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- Left Side - Benefits -->
-            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,40,40,40">
-                <TextBlock Text="Welcome to" Style="{StaticResource SecondaryText}" FontSize="16"/>
-                <TextBlock Text="OMNIA" FontSize="48" FontWeight="Bold" Margin="0,4,0,0">
-                    <TextBlock.Foreground>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#FF6B35" Offset="0"/>
-                            <GradientStop Color="#FF3D7F" Offset="0.5"/>
-                            <GradientStop Color="#9D4EDD" Offset="1"/>
-                        </LinearGradientBrush>
-                    </TextBlock.Foreground>
-                </TextBlock>
-                <TextBlock Text="Your complete gaming command center"
-                         Style="{StaticResource SecondaryText}" FontSize="15" Margin="0,8,0,40"/>
-
-                <!-- Benefits List -->
-                <StackPanel Margin="0,0,0,0">
-                    <Grid Margin="0,0,0,20">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="40"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Width="32" Height="32" CornerRadius="8" Background="{StaticResource TertiaryBrush}">
-                            <TextBlock Text="🔄" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Sync Everywhere" Style="{StaticResource BodyText}" FontWeight="SemiBold"/>
-                            <TextBlock Text="Settings sync across all devices" Style="{StaticResource SecondaryText}" FontSize="12"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid Margin="0,0,0,20">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="40"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Width="32" Height="32" CornerRadius="8" Background="{StaticResource TertiaryBrush}">
-                            <TextBlock Text="☁️" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Cloud Backup" Style="{StaticResource BodyText}" FontWeight="SemiBold"/>
-                            <TextBlock Text="Never lose your game optimizations" Style="{StaticResource SecondaryText}" FontSize="12"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid Margin="0,0,0,20">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="40"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Width="32" Height="32" CornerRadius="8" Background="{StaticResource TertiaryBrush}">
-                            <TextBlock Text="✨" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Premium Features" Style="{StaticResource BodyText}" FontWeight="SemiBold"/>
-                            <TextBlock Text="Exclusive themes and AI tools" Style="{StaticResource SecondaryText}" FontSize="12"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="40"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Width="32" Height="32" CornerRadius="8" Background="{StaticResource TertiaryBrush}">
-                            <TextBlock Text="🚀" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Early Access" Style="{StaticResource BodyText}" FontWeight="SemiBold"/>
-                            <TextBlock Text="Be first to try new features" Style="{StaticResource SecondaryText}" FontSize="12"/>
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-            </StackPanel>
-
-            <!-- Vertical Divider -->
-            <Border Grid.Column="1" Width="1" VerticalAlignment="Stretch" Margin="0,60">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
-                        <GradientStop Color="Transparent" Offset="0"/>
-                        <GradientStop Color="#3FFFFFFF" Offset="0.3"/>
-                        <GradientStop Color="#3FFFFFFF" Offset="0.7"/>
-                        <GradientStop Color="Transparent" Offset="1"/>
-                    </LinearGradientBrush>
-                </Border.Background>
-            </Border>
-
-            <!-- Right Side - Login Form -->
-            <Border Grid.Column="2" Style="{StaticResource Card}"
-                    MaxWidth="420" MinWidth="380"
-                    VerticalAlignment="Center"
-                    HorizontalAlignment="Left"
-                    Margin="40,40,0,40"
-                    Padding="32">
-                <StackPanel>
-                    <!-- Header -->
-                    <TextBlock x:Name="AuthModeText" Text="Sign In"
-                             FontSize="28" FontWeight="Bold"
-                             Foreground="{StaticResource TextBrush}"/>
-                    <TextBlock Text="Enter your credentials to continue"
-                             Style="{StaticResource SecondaryText}" Margin="0,8,0,28"/>
-
-                    <!-- Error Message -->
-                    <Border x:Name="ErrorBorder" Background="#2FEF4444" CornerRadius="10"
-                            Padding="14" Margin="0,0,0,20" Visibility="Collapsed"
-                            BorderBrush="#4FEF4444" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="⚠" Foreground="#EF4444" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="ErrorText" Foreground="#EF4444"
-                                     TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Success Message -->
-                    <Border x:Name="SuccessBorder" Background="#2F10B981" CornerRadius="10"
-                            Padding="14" Margin="0,0,0,20" Visibility="Collapsed"
-                            BorderBrush="#4F10B981" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="✓" Foreground="#10B981" FontSize="14" FontWeight="Bold" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="SuccessText" Foreground="#10B981"
-                                     TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Email Field -->
-                    <TextBlock Text="Email Address" Style="{StaticResource BodyText}"
-                             FontWeight="Medium" Margin="0,0,0,10"/>
-                    <TextBox x:Name="EmailBox" Height="48" FontSize="14" Padding="14,12"
-                             Style="{StaticResource ModernTextBox}" Margin="0,0,0,20"/>
-
-                    <!-- Password Field -->
-                    <TextBlock Text="Password" Style="{StaticResource BodyText}"
-                             FontWeight="Medium" Margin="0,0,0,10"/>
-                    <PasswordBox x:Name="PasswordBox" Height="48" FontSize="14" Padding="14,12"
-                                Margin="0,0,0,8"/>
-
-                    <!-- Confirm Password (for signup) -->
-                    <StackPanel x:Name="ConfirmPasswordPanel" Visibility="Collapsed">
-                        <TextBlock Text="Confirm Password" Style="{StaticResource BodyText}"
-                                 FontWeight="Medium" Margin="0,12,0,10"/>
-                        <PasswordBox x:Name="ConfirmPasswordBox" Height="48" FontSize="14" Padding="14,12"
-                                    Margin="0,0,0,8"/>
-                    </StackPanel>
-
-                    <!-- Forgot Password Link -->
-                    <TextBlock x:Name="ForgotPasswordLink" Text="Forgot password?"
-                             Foreground="{StaticResource AccentBrush}" Cursor="Hand"
-                             HorizontalAlignment="Right"
-                             Margin="0,4,0,24" MouseLeftButtonUp="ForgotPassword_Click"/>
-
-                    <!-- Primary Button -->
-                    <Button x:Name="PrimaryButton" Content="Sign In"
-                            Style="{StaticResource AccentButton}" Height="48" FontSize="15"
-                            Click="PrimaryButton_Click" Margin="0,0,0,20"/>
-
-                    <!-- Divider -->
-                    <Grid Margin="0,4,0,20">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Height="1" Background="{StaticResource TertiaryBrush}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="or continue with" Style="{StaticResource SecondaryText}"
-                                 FontSize="12" Margin="16,0" VerticalAlignment="Center"/>
-                        <Border Grid.Column="2" Height="1" Background="{StaticResource TertiaryBrush}" VerticalAlignment="Center"/>
-                    </Grid>
-
-                    <!-- Google Sign In Button -->
-                    <Button x:Name="GoogleButton" Height="48"
-                            Click="GoogleSignIn_Click" Margin="0,0,0,24"
-                            Cursor="Hand">
-                        <Button.Style>
-                            <Style TargetType="Button">
-                                <Setter Property="Background" Value="#FFFFFF"/>
-                                <Setter Property="Foreground" Value="#1F1F1F"/>
-                                <Setter Property="BorderBrush" Value="#E0E0E0"/>
-                                <Setter Property="BorderThickness" Value="1"/>
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border x:Name="ButtonBorder"
-                                                    Background="{TemplateBinding Background}"
-                                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                                    BorderThickness="{TemplateBinding BorderThickness}"
-                                                    CornerRadius="10" Padding="14,0">
-                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                    <!-- Google G Logo -->
-                                                    <Grid Width="20" Height="20" Margin="0,0,12,0">
-                                                        <TextBlock Text="G" FontSize="16" FontWeight="Bold"
-                                                                 Foreground="#4285F4"
-                                                                 HorizontalAlignment="Center"
-                                                                 VerticalAlignment="Center"/>
-                                                    </Grid>
-                                                    <TextBlock Text="Continue with Google" FontSize="14"
-                                                             FontWeight="Medium" VerticalAlignment="Center"
-                                                             Foreground="#1F1F1F"/>
-                                                </StackPanel>
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="ButtonBorder" Property="Background" Value="#F8F9FA"/>
-                                                    <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#4285F4"/>
-                                                </Trigger>
-                                                <Trigger Property="IsPressed" Value="True">
-                                                    <Setter TargetName="ButtonBorder" Property="Background" Value="#E8EAED"/>
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-
-                    <!-- Toggle Sign In / Sign Up -->
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <TextBlock x:Name="ToggleText" Text="Don't have an account? "
-                                 Style="{StaticResource SecondaryText}" FontSize="13"/>
-                        <TextBlock x:Name="ToggleLink" Text="Sign Up"
-                                 Foreground="{StaticResource AccentBrush}" Cursor="Hand"
-                                 FontSize="13" FontWeight="SemiBold"
-                                 MouseLeftButtonUp="ToggleAuthMode_Click"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-        </Grid>
-
-        <!-- Logged In View -->
-        <StackPanel x:Name="ProfilePanel" Visibility="Collapsed">
-            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Left Side - Profile Info -->
-                <StackPanel Grid.Column="0" VerticalAlignment="Top" Margin="0,40,40,40">
-                    <!-- User Welcome Header -->
-                    <StackPanel Margin="0,0,0,40">
-                        <TextBlock x:Name="WelcomeText" Text="Welcome back!"
-                                 FontSize="32" FontWeight="Bold"
-                                 Foreground="{StaticResource TextBrush}"/>
-                        <TextBlock Text="Manage your account and preferences"
-                                 Style="{StaticResource SecondaryText}" FontSize="15" Margin="0,8,0,0"/>
-                    </StackPanel>
+                <!-- Left Side - Benefits -->
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,40,0">
+                    <TextBlock Text="Welcome to" FontSize="14" Foreground="#64748B"/>
+                    <TextBlock Text="OMNIA" FontSize="40" FontWeight="Bold" Foreground="#FF6B00" Margin="0,4,0,0"/>
+                    <TextBlock Text="Your complete gaming command center"
+                             FontSize="14" Foreground="#64748B" Margin="0,8,0,36"/>
 
-                    <!-- Profile Card -->
-                    <Border Background="{StaticResource SecondaryBrush}"
-                            CornerRadius="16" Padding="24" Margin="0,0,0,20">
+                    <!-- Benefits List -->
+                    <StackPanel>
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="44"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="36" Height="36" CornerRadius="8" Background="#15FF6B00">
+                                <TextBlock Text="&#xE895;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#FF6B00" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Sync Everywhere" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                                <TextBlock Text="Settings sync across all devices" FontSize="11" Foreground="#64748B"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="44"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="36" Height="36" CornerRadius="8" Background="#158B5CF6">
+                                <TextBlock Text="&#xE753;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#8B5CF6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Cloud Backup" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                                <TextBlock Text="Never lose your configurations" FontSize="11" Foreground="#64748B"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="44"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="36" Height="36" CornerRadius="8" Background="#15EC4899">
+                                <TextBlock Text="&#xE735;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#EC4899" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Premium Features" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                                <TextBlock Text="Exclusive themes and AI tools" FontSize="11" Foreground="#64748B"/>
+                            </StackPanel>
+                        </Grid>
+
                         <Grid>
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="44"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="36" Height="36" CornerRadius="8" Background="#1522C55E">
+                                <TextBlock Text="&#xE7C1;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#22C55E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Early Access" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                                <TextBlock Text="Be first to try new features" FontSize="11" Foreground="#64748B"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Divider -->
+                <Border Grid.Column="1" Width="1" VerticalAlignment="Stretch" Margin="0,60" Background="#1E1E22"/>
+
+                <!-- Right Side - Login Form -->
+                <Border Grid.Column="2" Style="{StaticResource Card}" MaxWidth="400" MinWidth="360"
+                        VerticalAlignment="Center" HorizontalAlignment="Left" Margin="40,0,0,0">
+                    <StackPanel>
+                        <TextBlock x:Name="AuthModeText" Text="Sign In" FontSize="22" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                        <TextBlock Text="Enter your credentials to continue" FontSize="12" Foreground="#64748B" Margin="0,6,0,24"/>
+
+                        <!-- Error Message -->
+                        <Border x:Name="ErrorBorder" Background="#15EF4444" CornerRadius="8"
+                                Padding="12" Margin="0,0,0,16" Visibility="Collapsed"
+                                BorderBrush="#25EF4444" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE783;" FontFamily="Segoe MDL2 Assets" Foreground="#EF4444" FontSize="12" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="ErrorText" Foreground="#EF4444" TextWrapping="Wrap" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Success Message -->
+                        <Border x:Name="SuccessBorder" Background="#1522C55E" CornerRadius="8"
+                                Padding="12" Margin="0,0,0,16" Visibility="Collapsed"
+                                BorderBrush="#2522C55E" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" Foreground="#22C55E" FontSize="12" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="SuccessText" Foreground="#22C55E" TextWrapping="Wrap" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Email -->
+                        <TextBlock Text="Email Address" FontSize="12" FontWeight="Medium" Foreground="#F8FAFC" Margin="0,0,0,8"/>
+                        <TextBox x:Name="EmailBox" Height="42" Style="{StaticResource InputBox}" Margin="0,0,0,16"/>
+
+                        <!-- Password -->
+                        <TextBlock Text="Password" FontSize="12" FontWeight="Medium" Foreground="#F8FAFC" Margin="0,0,0,8"/>
+                        <PasswordBox x:Name="PasswordBox" Height="42" FontSize="13" Padding="12,10" Margin="0,0,0,6"
+                                     Background="#08FFFFFF" Foreground="#F8FAFC" BorderBrush="#1E1E22"/>
+
+                        <!-- Confirm Password -->
+                        <StackPanel x:Name="ConfirmPasswordPanel" Visibility="Collapsed">
+                            <TextBlock Text="Confirm Password" FontSize="12" FontWeight="Medium" Foreground="#F8FAFC" Margin="0,10,0,8"/>
+                            <PasswordBox x:Name="ConfirmPasswordBox" Height="42" FontSize="13" Padding="12,10"
+                                         Background="#08FFFFFF" Foreground="#F8FAFC" BorderBrush="#1E1E22"/>
+                        </StackPanel>
+
+                        <TextBlock x:Name="ForgotPasswordLink" Text="Forgot password?"
+                                 Foreground="#FF6B00" Cursor="Hand"
+                                 HorizontalAlignment="Right" Margin="0,4,0,20" FontSize="12"
+                                 MouseLeftButtonUp="ForgotPassword_Click"/>
+
+                        <Button x:Name="PrimaryButton" Content="Sign In" Style="{StaticResource PrimaryBtn}"
+                                Height="44" FontSize="14" Click="PrimaryButton_Click" Margin="0,0,0,18"/>
+
+                        <!-- Divider -->
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
+                            <Border Height="1" Background="#1E1E22"/>
+                            <TextBlock Grid.Column="1" Text="or continue with" FontSize="11" Foreground="#64748B" Margin="14,0"/>
+                            <Border Grid.Column="2" Height="1" Background="#1E1E22"/>
+                        </Grid>
 
-                            <!-- Avatar -->
-                            <Border Width="72" Height="72" CornerRadius="36">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                        <GradientStop Color="#FF6B35" Offset="0"/>
-                                        <GradientStop Color="#9D4EDD" Offset="1"/>
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                                <TextBlock x:Name="AvatarInitial" Text="U" FontSize="28"
-                                         FontWeight="Bold" Foreground="White"
-                                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <!-- Google Sign In -->
+                        <Button x:Name="GoogleButton" Height="44" Click="GoogleSignIn_Click" Margin="0,0,0,20" Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Bd" Background="White" CornerRadius="8"
+                                            BorderBrush="#E0E0E0" BorderThickness="1">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <TextBlock Text="G" FontSize="14" FontWeight="Bold"
+                                                     Foreground="#4285F4" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Continue with Google" FontSize="13"
+                                                     FontWeight="Medium" Foreground="#1F1F1F" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#F8F9FA"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock x:Name="ToggleText" Text="Don't have an account? " FontSize="12" Foreground="#64748B"/>
+                            <TextBlock x:Name="ToggleLink" Text="Sign Up" Foreground="#FF6B00" Cursor="Hand"
+                                     FontSize="12" FontWeight="SemiBold" MouseLeftButtonUp="ToggleAuthMode_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Logged In Profile View -->
+            <Grid x:Name="ProfilePanel" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="560"/>
+                    <ColumnDefinition Width="32"/>
+                    <ColumnDefinition Width="*" MaxWidth="380"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Loading Overlay -->
+                <Border x:Name="ProfileLoadingPanel" Background="#0A0A0C" Visibility="Visible"
+                        Panel.ZIndex="100" Grid.ColumnSpan="3">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Border Width="56" Height="56" CornerRadius="12" Background="#15FF6B00" Margin="0,0,0,16">
+                            <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets" FontSize="24"
+                                       Foreground="#FF6B00" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Loading profile..." FontSize="13" Foreground="#64748B"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Left Column - Main Profile -->
+                <StackPanel Grid.Column="0">
+                    <!-- Banner + Avatar -->
+                    <Border Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
+                        <Grid>
+                            <!-- Banner -->
+                            <Border x:Name="BannerBorder" Height="140" CornerRadius="12,12,0,0" Background="#FF6B00">
+                                <Button Style="{StaticResource SecBtn}" Background="#40000000"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        Margin="10" Padding="10,6" Click="EditBanner_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE722;" FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                                   Foreground="White" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Edit" FontSize="11" Foreground="White"/>
+                                    </StackPanel>
+                                </Button>
                             </Border>
 
-                            <!-- User Info -->
-                            <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
-                                <TextBlock x:Name="ProfileNameText" Text="User"
-                                         FontSize="22" FontWeight="SemiBold"
-                                         Foreground="{StaticResource TextBrush}"/>
-                                <TextBlock x:Name="ProfileEmailText" Text="email@example.com"
-                                         Style="{StaticResource SecondaryText}" FontSize="13" Margin="0,4,0,8"/>
-                                <Border x:Name="SubscriptionBadge" HorizontalAlignment="Left"
-                                        CornerRadius="6" Padding="10,5">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                            <GradientStop Color="#FF6B35" Offset="0"/>
-                                            <GradientStop Color="#9D4EDD" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                    <TextBlock x:Name="SubscriptionText" Text="FREE"
-                                             Foreground="White" FontSize="11" FontWeight="Bold"/>
-                                </Border>
-                            </StackPanel>
+                            <!-- Avatar Overlay -->
+                            <Grid Margin="20,90,20,20">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Avatar -->
+                                <Grid>
+                                    <Border x:Name="AvatarBorder" Width="100" Height="100" CornerRadius="50"
+                                            BorderThickness="4" BorderBrush="#0A0A0C" Background="#8B5CF6">
+                                        <TextBlock x:Name="AvatarInitial" Text="U" FontSize="36"
+                                                 FontWeight="Bold" Foreground="White"
+                                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <!-- Status Indicator -->
+                                    <Ellipse x:Name="StatusIndicator" Width="14" Height="14"
+                                            Fill="#22C55E" HorizontalAlignment="Right"
+                                            VerticalAlignment="Bottom" Margin="0,0,6,6"
+                                            Stroke="#0A0A0C" StrokeThickness="2"/>
+                                </Grid>
+
+                                <!-- Name & Info -->
+                                <StackPanel Grid.Column="1" Margin="16,32,0,0" VerticalAlignment="Top">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="ProfileNameText" Text="User" FontSize="22" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                                        <Border x:Name="VerifiedBadge" Background="#22C55E" CornerRadius="8"
+                                                Padding="8,3" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed">
+                                            <TextBlock Text="Verified" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock x:Name="UsernameText" Text="@username" FontSize="12" Foreground="#64748B" Margin="0,4,0,0"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <Border x:Name="SubscriptionBadge" CornerRadius="6" Padding="10,4" Margin="0,0,8,0" Background="#FF6B00">
+                                            <TextBlock x:Name="SubscriptionText" Text="FREE" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                        </Border>
+                                        <TextBlock x:Name="MemberSinceText" Text="Member since 2024" FontSize="11" Foreground="#64748B" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
                         </Grid>
                     </Border>
 
-                    <!-- Subscription Card -->
-                    <Border Background="{StaticResource SecondaryBrush}"
-                            CornerRadius="16" Padding="24">
+                    <!-- Profile Completeness -->
+                    <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock Text="Subscription" FontSize="18" FontWeight="SemiBold"
-                                     Foreground="{StaticResource TextBrush}" Margin="0,0,0,16"/>
-
-                            <Grid x:Name="FreeUserPanel">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Free Plan" Style="{StaticResource BodyText}" FontWeight="Medium"/>
-                                    <TextBlock Text="Upgrade to unlock premium themes and AI features"
-                                             Style="{StaticResource SecondaryText}" FontSize="12" Margin="0,4,0,0"
-                                             TextWrapping="Wrap"/>
-                                </StackPanel>
-
-                                <Button Grid.Column="1" Content="Upgrade" Style="{StaticResource AccentButton}"
-                                        Height="40" Padding="20,0" Click="Upgrade_Click" VerticalAlignment="Center"/>
+                            <Grid Margin="0,0,0,10">
+                                <TextBlock Text="Profile Completeness" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                                <TextBlock x:Name="CompletenessPercent" Text="60%" HorizontalAlignment="Right"
+                                         Foreground="#FF6B00" FontWeight="Bold" FontSize="13"/>
                             </Grid>
-
-                            <StackPanel x:Name="ProUserPanel" Visibility="Collapsed">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <TextBlock Text="Active: " Style="{StaticResource BodyText}"/>
-                                    <TextBlock x:Name="PlanNameText" Text="Pro"
-                                             Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
-                                </StackPanel>
-                                <TextBlock x:Name="ExpiresText" Text="Expires: Never"
-                                         Style="{StaticResource SecondaryText}" FontSize="12"/>
-                            </StackPanel>
+                            <Border x:Name="CompletenessContainer" Height="6" CornerRadius="3" Background="#15FFFFFF">
+                                <Border x:Name="CompletenessBar" HorizontalAlignment="Left" Width="150"
+                                       CornerRadius="3" Background="#FF6B00"/>
+                            </Border>
+                            <TextBlock x:Name="CompletenessTip" Text="Add a bio to increase your profile completeness"
+                                     FontSize="11" Foreground="#64748B" Margin="0,8,0,0"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
 
-                <!-- Vertical Divider -->
-                <Border Grid.Column="1" Width="1" VerticalAlignment="Stretch" Margin="0,60">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
-                            <GradientStop Color="Transparent" Offset="0"/>
-                            <GradientStop Color="#3FFFFFFF" Offset="0.3"/>
-                            <GradientStop Color="#3FFFFFFF" Offset="0.7"/>
-                            <GradientStop Color="Transparent" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Border.Background>
-                </Border>
+                <!-- Right Column -->
+                <StackPanel Grid.Column="2">
+                    <!-- Quick Actions -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Quick Actions" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,0,0,14"/>
+                            <Button Style="{StaticResource LinkBtn}" Margin="0,0,0,6" Click="OpenStore_Click" HorizontalContentAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE7BF;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="#FF6B00" Margin="0,0,10,0"/>
+                                    <TextBlock Text="Visit Store" FontSize="12" Foreground="#F8FAFC"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource LinkBtn}" Margin="0,0,0,6" Click="ManageSubscription_Click" HorizontalContentAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE735;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="#8B5CF6" Margin="0,0,10,0"/>
+                                    <TextBlock Text="Manage Subscription" FontSize="12" Foreground="#F8FAFC"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource LinkBtn}" Click="AccountSecurity_Click" HorizontalContentAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="#22C55E" Margin="0,0,10,0"/>
+                                    <TextBlock Text="Account &amp; Security" FontSize="12" Foreground="#F8FAFC"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
 
-                <!-- Right Side - Edit Profile -->
-                <Border Grid.Column="2" Style="{StaticResource Card}"
-                        MaxWidth="420" MinWidth="380"
-                        VerticalAlignment="Top"
-                        HorizontalAlignment="Left"
-                        Margin="40,40,0,40"
-                        Padding="32">
-                    <StackPanel>
-                        <TextBlock Text="Edit Profile" FontSize="24" FontWeight="Bold"
-                                 Foreground="{StaticResource TextBrush}"/>
-                        <TextBlock Text="Update your personal information"
-                                 Style="{StaticResource SecondaryText}" Margin="0,8,0,28"/>
+                    <!-- Edit Profile -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Edit Profile" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,0,0,14"/>
 
-                        <!-- Display Name -->
-                        <TextBlock Text="Display Name" Style="{StaticResource BodyText}"
-                                 FontWeight="Medium" Margin="0,0,0,10"/>
-                        <Grid Margin="0,0,0,20">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBox x:Name="DisplayNameBox" Height="44" FontSize="14" Padding="14,10"
-                                   Style="{StaticResource ModernTextBox}"/>
-                            <Button Grid.Column="1" Content="Save" Style="{StaticResource ModernButton}"
-                                    Height="44" Padding="20,0" Margin="12,0,0,0" Click="SaveProfile_Click"/>
-                        </Grid>
+                            <TextBlock Text="Display Name" FontSize="11" Foreground="#64748B" Margin="0,0,0,6"/>
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="DisplayNameBox" Height="36" Style="{StaticResource InputBox}"/>
+                                <Button Grid.Column="1" Content="Save" Style="{StaticResource SecBtn}"
+                                       Height="36" Padding="14,0" Margin="8,0,0,0" Click="SaveProfile_Click"/>
+                            </Grid>
 
-                        <!-- Username -->
-                        <TextBlock Text="Username" Style="{StaticResource BodyText}"
-                                 FontWeight="Medium" Margin="0,0,0,10"/>
-                        <Grid Margin="0,0,0,32">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBox x:Name="UsernameBox" Height="44" FontSize="14" Padding="14,10"
-                                   Style="{StaticResource ModernTextBox}"/>
-                            <Button Grid.Column="1" Content="Save" Style="{StaticResource ModernButton}"
-                                    Height="44" Padding="20,0" Margin="12,0,0,0" Click="SaveUsername_Click"/>
-                        </Grid>
+                            <TextBlock Text="Username" FontSize="11" Foreground="#64748B" Margin="0,0,0,6"/>
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="UsernameBox" Height="36" Style="{StaticResource InputBox}"/>
+                                <Button Grid.Column="1" Content="Save" Style="{StaticResource SecBtn}"
+                                       Height="36" Padding="14,0" Margin="8,0,0,0" Click="SaveUsername_Click"/>
+                            </Grid>
 
-                        <!-- Divider -->
-                        <Border Height="1" Background="{StaticResource TertiaryBrush}" Margin="0,0,0,24"/>
+                            <TextBlock Text="Email" FontSize="11" Foreground="#64748B" Margin="0,0,0,4"/>
+                            <TextBlock x:Name="ProfileEmailText" Text="email@example.com" FontSize="12" Foreground="#F8FAFC"/>
+                        </StackPanel>
+                    </Border>
 
-                        <!-- Sign Out Button -->
-                        <Button Content="Sign Out" Height="48" Click="SignOut_Click" Cursor="Hand">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="#2FEF4444"/>
-                                    <Setter Property="Foreground" Value="#EF4444"/>
-                                    <Setter Property="BorderThickness" Value="0"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border x:Name="ButtonBorder"
-                                                        Background="{TemplateBinding Background}"
-                                                        CornerRadius="10" Padding="16,0">
-                                                    <TextBlock Text="{TemplateBinding Content}"
-                                                             Foreground="{TemplateBinding Foreground}"
-                                                             FontWeight="{TemplateBinding FontWeight}"
-                                                             FontSize="14"
-                                                             HorizontalAlignment="Center"
-                                                             VerticalAlignment="Center"/>
-                                                </Border>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="ButtonBorder" Property="Background" Value="#4FEF4444"/>
-                                                    </Trigger>
-                                                    <Trigger Property="IsPressed" Value="True">
-                                                        <Setter TargetName="ButtonBorder" Property="Background" Value="#5FEF4444"/>
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                    </StackPanel>
-                </Border>
+                    <!-- Subscription -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Subscription" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,0,0,14"/>
+
+                            <Grid x:Name="FreeUserPanel">
+                                <StackPanel>
+                                    <TextBlock Text="Free Plan" FontSize="13" FontWeight="Medium" Foreground="#F8FAFC"/>
+                                    <TextBlock Text="Upgrade to unlock premium features" FontSize="11" Foreground="#64748B" Margin="0,4,0,12"/>
+                                    <Button Content="Upgrade to Pro" Style="{StaticResource PrimaryBtn}" Height="38" Click="Upgrade_Click"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel x:Name="ProUserPanel" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <TextBlock Text="Active: " FontSize="12" Foreground="#F8FAFC"/>
+                                    <TextBlock x:Name="PlanNameText" Text="Pro" Foreground="#FF6B00" FontWeight="SemiBold" FontSize="12"/>
+                                </StackPanel>
+                                <TextBlock x:Name="ExpiresText" Text="Expires: Never" FontSize="11" Foreground="#64748B"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Sign Out -->
+                    <Button Content="Sign Out" Height="42" Click="SignOut_Click" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" Background="#15EF4444" CornerRadius="8" Padding="16,0">
+                                    <TextBlock Text="{TemplateBinding Content}" Foreground="#EF4444"
+                                             FontWeight="SemiBold" FontSize="13"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#25EF4444"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
             </Grid>
-        </StackPanel>
         </Grid>
     </ScrollViewer>
 </Page>

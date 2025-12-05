@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using OMNIA.Models;
@@ -34,70 +35,53 @@ namespace OMNIA.Services
             var allGames = new List<GameInfo>();
 
             // Get Steam games
-            if (_steamService.IsSteamInstalled())
-            {
-                var steamGames = _steamService.GetInstalledGames();
-                allGames.AddRange(steamGames);
-            }
+            TryAddGames(allGames, () => _steamService.IsSteamInstalled() ? _steamService.GetInstalledGames() : null, "Steam");
 
             // Get Epic games
-            if (_epicService.IsEpicInstalled())
-            {
-                var epicGames = _epicService.GetInstalledGames();
-                allGames.AddRange(epicGames);
-            }
+            TryAddGames(allGames, () => _epicService.IsEpicInstalled() ? _epicService.GetInstalledGames() : null, "Epic");
 
             // Get Xbox/Microsoft Store games
-            if (_xboxService.IsXboxInstalled())
-            {
-                var xboxGames = _xboxService.GetInstalledGames();
-                allGames.AddRange(xboxGames);
-            }
+            TryAddGames(allGames, () => _xboxService.IsXboxInstalled() ? _xboxService.GetInstalledGames() : null, "Xbox");
 
             // Get GOG games
-            if (_gogService.IsGOGInstalled())
-            {
-                var gogGames = _gogService.GetInstalledGames();
-                allGames.AddRange(gogGames);
-            }
+            TryAddGames(allGames, () => _gogService.IsGOGInstalled() ? _gogService.GetInstalledGames() : null, "GOG");
 
             // Get Origin/EA App games
-            if (_originService.IsOriginInstalled())
-            {
-                var originGames = _originService.GetInstalledGames();
-                allGames.AddRange(originGames);
-            }
+            TryAddGames(allGames, () => _originService.IsOriginInstalled() ? _originService.GetInstalledGames() : null, "Origin");
 
             // Get Ubisoft Connect games
-            if (_ubisoftService.IsUbisoftInstalled())
-            {
-                var ubisoftGames = _ubisoftService.GetInstalledGames();
-                allGames.AddRange(ubisoftGames);
-            }
+            TryAddGames(allGames, () => _ubisoftService.IsUbisoftInstalled() ? _ubisoftService.GetInstalledGames() : null, "Ubisoft");
 
             // Get Battle.net games
-            if (_battleNetService.IsBattleNetInstalled())
-            {
-                var battleNetGames = _battleNetService.GetInstalledGames();
-                allGames.AddRange(battleNetGames);
-            }
+            TryAddGames(allGames, () => _battleNetService.IsBattleNetInstalled() ? _battleNetService.GetInstalledGames() : null, "BattleNet");
 
             // Get Rockstar games
-            if (_rockstarService.IsRockstarInstalled())
-            {
-                var rockstarGames = _rockstarService.GetInstalledGames();
-                allGames.AddRange(rockstarGames);
-            }
+            TryAddGames(allGames, () => _rockstarService.IsRockstarInstalled() ? _rockstarService.GetInstalledGames() : null, "Rockstar");
 
             // Get Riot games
-            if (_riotService.IsRiotInstalled())
-            {
-                var riotGames = _riotService.GetInstalledGames();
-                allGames.AddRange(riotGames);
-            }
+            TryAddGames(allGames, () => _riotService.IsRiotInstalled() ? _riotService.GetInstalledGames() : null, "Riot");
 
             // Sort by name
             return allGames.OrderBy(g => g.Name).ToList();
+        }
+
+        /// <summary>
+        /// Safely adds games from a service, handling null returns and exceptions
+        /// </summary>
+        private void TryAddGames(List<GameInfo> allGames, Func<List<GameInfo>?> getGames, string serviceName)
+        {
+            try
+            {
+                var games = getGames();
+                if (games != null && games.Count > 0)
+                {
+                    allGames.AddRange(games);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error loading {serviceName} games: {ex.Message}");
+            }
         }
 
         public Dictionary<GameLauncher, int> GetGameCountByLauncher()

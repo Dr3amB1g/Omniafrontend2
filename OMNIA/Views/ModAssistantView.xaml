@@ -1,43 +1,194 @@
 <Page x:Class="OMNIA.Views.ModAssistantView"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:local="clr-namespace:OMNIA.ViewModels"
+      xmlns:local="clr-namespace:OMNIA.Utils"
       Background="Transparent">
 
-    <Grid>
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <local:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
+        <local:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+
+        <!-- GlassCard defined globally in Cards.xaml -->
+
+        <!-- Mod Manager Card Style -->
+        <Style x:Key="ModManagerCard" TargetType="Border">
+            <Setter Property="Background" Value="#0A0D12"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#1A1F28"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#000000" BlurRadius="15" ShadowDepth="0" Opacity="0.4"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#12161D"/>
+                    <Setter Property="BorderBrush" Value="#7A3DF080"/>
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="#7A3DF0" BlurRadius="25" ShadowDepth="0" Opacity="0.5"/>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+                <EventTrigger RoutedEvent="MouseEnter">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                            To="1.02" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction>
+                                    <CubicEase EasingMode="EaseOut"/>
+                                </DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                            To="1.02" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction>
+                                    <CubicEase EasingMode="EaseOut"/>
+                                </DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger RoutedEvent="MouseLeave">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                            To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction>
+                                    <CubicEase EasingMode="EaseOut"/>
+                                </DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                            To="1" Duration="0:0:0.2">
+                                <DoubleAnimation.EasingFunction>
+                                    <CubicEase EasingMode="EaseOut"/>
+                                </DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Installed Mod Item Style -->
+        <Style x:Key="InstalledModCard" TargetType="Border">
+            <Setter Property="Background" Value="#0A0D12"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#1A1F28"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#12161D"/>
+                    <Setter Property="BorderBrush" Value="#2A2F38"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Page.Resources>
+
+    <Grid Margin="24,20,24,24">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/> <!-- Header -->
+            <RowDefinition Height="Auto"/> <!-- Hero Banner -->
             <RowDefinition Height="Auto"/> <!-- Warning Banner -->
-            <RowDefinition Height="Auto"/> <!-- Mod Managers Section -->
             <RowDefinition Height="*"/>    <!-- Main Content -->
         </Grid.RowDefinitions>
 
-        <!-- HEADER -->
-        <Grid Grid.Row="0" Margin="0,20,0,24">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+        <!-- ============================================ -->
+        <!-- HERO BANNER                                  -->
+        <!-- ============================================ -->
+        <Border Grid.Row="0" Margin="0,0,0,20" CornerRadius="16" Height="100" ClipToBounds="True">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.5">
+                    <GradientStop Color="#7A3DF0" Offset="0"/>
+                    <GradientStop Color="#06B6D4" Offset="0.5"/>
+                    <GradientStop Color="#10B981" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Effect>
+                <DropShadowEffect Color="#7A3DF0" BlurRadius="30" ShadowDepth="0" Opacity="0.4"/>
+            </Border.Effect>
+            <Grid>
+                <!-- Decorative Background Pattern -->
+                <Border CornerRadius="16" Opacity="0.15">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="White" Offset="0"/>
+                            <GradientStop Color="Transparent" Offset="0.5"/>
+                            <GradientStop Color="White" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
 
-            <StackPanel Grid.Column="0">
-                <TextBlock Text="Mod Assistant" Style="{StaticResource TitleText}"/>
-                <TextBlock Text="{Binding StatusText}" Style="{StaticResource SecondaryText}" Margin="0,8,0,0"/>
-            </StackPanel>
+                <Grid Margin="28,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <Button Content="🔄 Refresh" Style="{StaticResource ModernButton}"
-                        Command="{Binding RefreshCommand}" Margin="0,0,12,0"/>
-            </StackPanel>
-        </Grid>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Icon -->
+                        <Border Width="56" Height="56" CornerRadius="14" Background="#20FFFFFF" Margin="0,0,20,0">
+                            <TextBlock Text="🔧" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Mod Assistant" FontSize="26" FontWeight="Bold" Foreground="White" FontFamily="Segoe UI Variable"/>
+                            <TextBlock Text="{Binding StatusText}" FontSize="13" Foreground="#E0FFFFFF" FontFamily="Segoe UI Variable" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
 
-        <!-- SUBTLE WARNING BANNER -->
+                    <!-- Quick Stats -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="#20FFFFFF" CornerRadius="10" Padding="16,8" Margin="0,0,12,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding ModManagersFound}" FontSize="18" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                <TextBlock Text=" managers" FontSize="13" Foreground="#C0FFFFFF" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#20FFFFFF" CornerRadius="10" Padding="16,8" Margin="0,0,12,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding TotalModsInstalled}" FontSize="18" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                <TextBlock Text=" mods" FontSize="13" Foreground="#C0FFFFFF" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <Button Content="Refresh" Style="{StaticResource ModernButton}"
+                                Command="{Binding RefreshCommand}"
+                                Background="#30FFFFFF" Foreground="White"
+                                Padding="16,10"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Decorative Circle -->
+                <Ellipse Width="180" Height="180" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-50,0" Opacity="0.1">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="White" Offset="0"/>
+                            <GradientStop Color="Transparent" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+            </Grid>
+        </Border>
+
+        <!-- ============================================ -->
+        <!-- WARNING BANNER                               -->
+        <!-- ============================================ -->
         <Border Grid.Row="1"
-                Background="#1A1A1A"
-                BorderBrush="#F59E0B"
-                BorderThickness="0,0,0,1"
-                Padding="16,10"
-                Margin="0,0,0,16"
-                CornerRadius="8"
+                Background="#15F59E0B"
+                BorderBrush="#40F59E0B"
+                BorderThickness="1"
+                Padding="16,12"
+                Margin="0,0,0,20"
+                CornerRadius="12"
                 Visibility="{Binding ShowBanWarning, Converter={StaticResource BoolToVisibilityConverter}}">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -46,298 +197,464 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0" Text="⚠️" FontSize="16" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <Border Grid.Column="0" Width="36" Height="36" CornerRadius="8" Background="#20F59E0B" Margin="0,0,14,0">
+                    <TextBlock Text="⚠️" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
 
-                <TextBlock Grid.Column="1"
-                           Text="Modding single-player games is generally safe. However, using mods in online/multiplayer games may result in account restrictions. Always check the game's modding policy."
-                           Style="{StaticResource SmallText}"
-                           Foreground="#F59E0B"
-                           TextWrapping="Wrap"
-                           VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Modding Safety Notice"
+                               FontSize="14" FontWeight="SemiBold" Foreground="#F59E0B"/>
+                    <TextBlock Text="Single-player mods are generally safe. Online/multiplayer mods may result in account restrictions. Always check the game's modding policy."
+                               Style="{StaticResource SmallText}"
+                               Foreground="#B0F59E0B"
+                               TextWrapping="Wrap"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
 
                 <Button Grid.Column="2"
                         Content="✕"
-                        Style="{StaticResource IconButton}"
+                        Background="Transparent"
+                        Foreground="#80F59E0B"
+                        BorderThickness="0"
+                        FontSize="14"
+                        Padding="8"
+                        Cursor="Hand"
                         Command="{Binding DismissWarningCommand}"
-                        FontSize="12"
-                        Padding="8,4"
-                        Margin="12,0,0,0"
                         ToolTip="Dismiss"/>
             </Grid>
         </Border>
 
-        <!-- MOD MANAGERS SECTION -->
-        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,0,20"
-                Visibility="{Binding ShowModManagersSection, Converter={StaticResource BoolToVisibilityConverter}}">
-            <StackPanel>
-                <Grid Margin="0,0,0,16">
-                    <TextBlock Text="🔧 Installed Mod Managers" Style="{StaticResource HeadingText}"/>
-                    <TextBlock Text="{Binding ModManagersFound, StringFormat='{}{0} found'}"
-                               Style="{StaticResource SmallText}"
-                               Foreground="{StaticResource TextMutedBrush}"
-                               HorizontalAlignment="Right"
-                               VerticalAlignment="Center"/>
-                </Grid>
-
-                <!-- Mod Manager Cards - Horizontal Scroll -->
-                <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                              VerticalScrollBarVisibility="Disabled"
-                              PanningMode="HorizontalOnly">
-                    <ItemsControl ItemsSource="{Binding ModManagers}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Style="{StaticResource InteractiveCard}"
-                                        Width="200" Margin="0,0,12,0"
-                                        Cursor="Hand">
-                                    <Border.InputBindings>
-                                        <MouseBinding MouseAction="LeftDoubleClick"
-                                                      Command="{Binding DataContext.OpenModManagerCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                                      CommandParameter="{Binding}"/>
-                                    </Border.InputBindings>
-                                    <StackPanel>
-                                        <Grid Margin="0,0,0,12">
-                                            <Border Width="48" Height="48"
-                                                    Background="{Binding IconColor, Converter={StaticResource HexColorToBrushConverter}}"
-                                                    CornerRadius="10"
-                                                    HorizontalAlignment="Left">
-                                                <TextBlock Text="{Binding IconEmoji}"
-                                                           FontSize="24"
-                                                           HorizontalAlignment="Center"
-                                                           VerticalAlignment="Center"/>
-                                            </Border>
-                                            <!-- Status indicator -->
-                                            <Border Width="12" Height="12"
-                                                    Background="{Binding StatusColor, Converter={StaticResource HexColorToBrushConverter}}"
-                                                    CornerRadius="6"
-                                                    HorizontalAlignment="Left"
-                                                    VerticalAlignment="Bottom"
-                                                    Margin="40,0,0,0"/>
-                                        </Grid>
-                                        <TextBlock Text="{Binding Name}"
-                                                   Style="{StaticResource SubheadingText}"
-                                                   FontSize="14"/>
-                                        <TextBlock Text="{Binding StatusText}"
-                                                   Style="{StaticResource SmallText}"
-                                                   Foreground="{Binding StatusColor, Converter={StaticResource HexColorToBrushConverter}}"
-                                                   Margin="0,4,0,0"/>
-                                        <TextBlock Text="Double-click to open"
-                                                   Style="{StaticResource SmallText}"
-                                                   Foreground="{StaticResource TextMutedBrush}"
-                                                   Margin="0,8,0,0"
-                                                   FontSize="10"/>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </StackPanel>
-        </Border>
-
-        <!-- MAIN CONTENT AREA -->
-        <Grid Grid.Row="3">
+        <!-- ============================================ -->
+        <!-- MAIN CONTENT                                 -->
+        <!-- ============================================ -->
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*"/> <!-- Mod Browser -->
-                <ColumnDefinition Width="*"/>  <!-- Installed Mods Sidebar -->
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="340"/>
             </Grid.ColumnDefinitions>
 
-            <!-- MOD BROWSER SECTION -->
-            <ScrollViewer Grid.Column="0"
-                          VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled"
-                          Margin="0,0,24,0">
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,20,0">
                 <StackPanel>
-                    <!-- Game Selector -->
-                    <Border Style="{StaticResource Card}" Margin="0,0,0,20">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Select Game" Style="{StaticResource SubheadingText}" Margin="0,0,0,12"/>
-                                <ComboBox x:Name="GameSelector"
-                                          Height="40" FontSize="14" Padding="12"
-                                          ItemsSource="{Binding Games}"
-                                          SelectedItem="{Binding SelectedGame}"
-                                          DisplayMemberPath="Name"/>
-                            </StackPanel>
-
-                            <!-- Steam Workshop Button (only for Steam games) -->
-                            <Button Grid.Column="1"
-                                    Content="🎮 Open Workshop"
-                                    Style="{StaticResource ModernButton}"
-                                    Command="{Binding OpenWorkshopCommand}"
-                                    VerticalAlignment="Bottom"
-                                    Margin="16,0,0,0"
-                                    ToolTip="Open Steam Workshop for this game"
-                                    Visibility="{Binding SelectedGame.Launcher, Converter={StaticResource SteamVisibilityConverter}, FallbackValue=Collapsed}"/>
-                        </Grid>
-                    </Border>
-
-                    <!-- Search and Filter Bar -->
-                    <Grid Margin="0,0,0,16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <!-- Search Box -->
-                        <Border Grid.Column="0"
-                                Background="{StaticResource SecondaryBrush}"
-                                CornerRadius="8"
-                                Padding="12,8"
-                                Margin="0,0,12,0">
-                            <Grid>
+                    <!-- ============================================ -->
+                    <!-- MOD MANAGERS SECTION                         -->
+                    <!-- ============================================ -->
+                    <Border Style="{StaticResource GlassCard}" Padding="20" Margin="0,0,0,20">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="🔍" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBox Grid.Column="1"
-                                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                         Background="Transparent"
-                                         BorderThickness="0"
-                                         Foreground="{StaticResource TextBrush}"
-                                         FontSize="14"
-                                         VerticalAlignment="Center"/>
+
+                                <TextBlock Grid.Column="0" Text="Installed Mod Managers"
+                                           Style="{StaticResource HeadingText}" FontSize="18"/>
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding ModManagersFound, StringFormat='{}{0} detected'}"
+                                           Style="{StaticResource SecondaryText}"
+                                           VerticalAlignment="Center"/>
                             </Grid>
-                        </Border>
 
-                        <!-- Category Filter -->
-                        <ComboBox Grid.Column="1"
-                                  Width="150" Height="36"
-                                  SelectedIndex="0">
-                            <ComboBoxItem Content="All Categories" Tag="All"/>
-                            <ComboBoxItem Content="Gameplay" Tag="Gameplay"/>
-                            <ComboBoxItem Content="Graphics" Tag="Graphics"/>
-                            <ComboBoxItem Content="UI" Tag="UI"/>
-                            <ComboBoxItem Content="Audio" Tag="Audio"/>
-                            <ComboBoxItem Content="Fixes" Tag="Fixes"/>
-                            <ComboBoxItem Content="Utilities" Tag="Utilities"/>
-                        </ComboBox>
-                    </Grid>
+                            <!-- No Mod Managers Found -->
+                            <Border Visibility="{Binding HasNoModManagers, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    Background="#10FFFFFF" CornerRadius="12" Padding="24">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="🔍" FontSize="40" HorizontalAlignment="Center" Opacity="0.5"/>
+                                    <TextBlock Text="No mod managers detected"
+                                               Style="{StaticResource BodyText}"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,12,0,4"/>
+                                    <TextBlock Text="Install a mod manager like Vortex, MO2, or r2modman to get started"
+                                               Style="{StaticResource SmallText}"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
 
-                    <!-- Popular Mods Section -->
-                    <TextBlock Text="Popular Mods" Style="{StaticResource HeadingText}" Margin="0,0,0,16"/>
+                            <!-- Mod Manager Cards -->
+                            <ItemsControl ItemsSource="{Binding ModManagers}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource ModManagerCard}"
+                                                Width="200" Height="140"
+                                                Margin="0,0,12,12"
+                                                Padding="16">
+                                            <Border.InputBindings>
+                                                <MouseBinding MouseAction="LeftDoubleClick"
+                                                              Command="{Binding DataContext.OpenModManagerCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                              CommandParameter="{Binding}"/>
+                                            </Border.InputBindings>
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="*"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
 
-                    <!-- Loading Indicator -->
-                    <Border Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}"
-                            Padding="20">
-                        <StackPanel HorizontalAlignment="Center">
-                            <TextBlock Text="Loading mods..." Style="{StaticResource SecondaryText}" HorizontalAlignment="Center"/>
+                                                <!-- Icon and Status -->
+                                                <Grid Grid.Row="0">
+                                                    <Border Width="44" Height="44"
+                                                            CornerRadius="10"
+                                                            HorizontalAlignment="Left">
+                                                        <Border.Background>
+                                                            <SolidColorBrush Color="{Binding IconColorValue}"/>
+                                                        </Border.Background>
+                                                        <TextBlock Text="{Binding IconEmoji}"
+                                                                   FontSize="22"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <!-- Running Indicator -->
+                                                    <Border Width="10" Height="10"
+                                                            CornerRadius="5"
+                                                            HorizontalAlignment="Right"
+                                                            VerticalAlignment="Top"
+                                                            Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                        <Border.Background>
+                                                            <SolidColorBrush Color="#10B981"/>
+                                                        </Border.Background>
+                                                        <Border.Effect>
+                                                            <DropShadowEffect Color="#10B981" BlurRadius="8" ShadowDepth="0" Opacity="0.8"/>
+                                                        </Border.Effect>
+                                                    </Border>
+                                                </Grid>
+
+                                                <!-- Name and Description -->
+                                                <StackPanel Grid.Row="1" Margin="0,12,0,0">
+                                                    <TextBlock Text="{Binding Name}"
+                                                               Style="{StaticResource BodyText}"
+                                                               FontWeight="SemiBold"
+                                                               FontSize="14"/>
+                                                    <TextBlock Text="{Binding StatusText}"
+                                                               Style="{StaticResource SmallText}"
+                                                               Foreground="{StaticResource TextMutedBrush}"
+                                                               Margin="0,4,0,0"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+
+                                                <!-- Action hint -->
+                                                <TextBlock Grid.Row="2"
+                                                           Text="Double-click to open"
+                                                           Style="{StaticResource SmallText}"
+                                                           Foreground="{StaticResource TextMutedBrush}"
+                                                           FontSize="10"
+                                                           Opacity="0.6"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
 
-                    <!-- Mods List -->
-                    <ItemsControl ItemsSource="{Binding FilteredMods}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Style="{StaticResource InteractiveCard}" Margin="0,0,0,12">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="80"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
+                    <!-- ============================================ -->
+                    <!-- STEAM WORKSHOP SECTION                       -->
+                    <!-- ============================================ -->
+                    <Border Style="{StaticResource GlassCard}" Padding="20" Margin="0,0,0,20">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
 
-                                        <!-- Mod Icon -->
-                                        <Border Grid.Column="0" Width="64" Height="64"
-                                                Background="{Binding IconColor, Converter={StaticResource HexColorToBrushConverter}}"
-                                                CornerRadius="8">
-                                            <TextBlock Text="{Binding IconEmoji}" FontSize="32"
+                                <TextBlock Grid.Column="0" Text="Steam Workshop"
+                                           Style="{StaticResource HeadingText}" FontSize="18"/>
+                                <Border Grid.Column="1" Background="#1B2838" CornerRadius="4" Padding="8,4" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="STEAM" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                                </Border>
+                            </Grid>
+
+                            <!-- Game Selector -->
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Background="#0A0D12" CornerRadius="10" BorderBrush="#1A1F28" BorderThickness="1">
+                                    <ComboBox x:Name="GameSelector"
+                                              Height="44"
+                                              FontSize="14"
+                                              Padding="14,0"
+                                              ItemsSource="{Binding Games}"
+                                              SelectedItem="{Binding SelectedGame}"
+                                              Background="Transparent"
+                                              BorderThickness="0">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Border Width="24" Height="24" CornerRadius="4" Margin="0,0,10,0" ClipToBounds="True">
+                                                        <Image Source="{Binding CoverImage}" Stretch="UniformToFill"/>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                                    <Border Background="#7A3DF0" CornerRadius="4" Padding="6,2" Margin="8,0,0,0"
+                                                            Visibility="{Binding HasWorkshopSupport, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                        <TextBlock Text="WORKSHOP" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                                    </Border>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Border>
+
+                                <Button Grid.Column="1"
+                                        Content="Open Workshop"
+                                        Style="{StaticResource AccentButton}"
+                                        Command="{Binding OpenWorkshopCommand}"
+                                        Margin="12,0,0,0"
+                                        Padding="20,12"
+                                        IsEnabled="{Binding CanOpenWorkshop}"/>
+                            </Grid>
+
+                            <!-- Workshop Stats for Selected Game -->
+                            <Border Background="#0A0D12" CornerRadius="12" Padding="16"
+                                    Visibility="{Binding SelectedGame, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Inverse}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding WorkshopModCount}"
+                                                   Style="{StaticResource HeadingText}"
+                                                   FontSize="28"
+                                                   HorizontalAlignment="Center">
+                                            <TextBlock.Foreground>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#7A3DF0" Offset="0"/>
+                                                    <GradientStop Color="#06B6D4" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </TextBlock.Foreground>
+                                        </TextBlock>
+                                        <TextBlock Text="Subscribed Mods"
+                                                   Style="{StaticResource SmallText}"
+                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                   HorizontalAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <Border Grid.Column="1" Width="1" Background="#1A1F28"/>
+
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding WorkshopSizeFormatted}"
+                                                   Style="{StaticResource HeadingText}"
+                                                   FontSize="28"
+                                                   Foreground="{StaticResource TextBrush}"
+                                                   HorizontalAlignment="Center"/>
+                                        <TextBlock Text="Total Size"
+                                                   Style="{StaticResource SmallText}"
+                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                   HorizontalAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <Border Grid.Column="2" Width="1" Background="#1A1F28" Margin="-20,0,0,0"/>
+
+                                    <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding SelectedGame.LauncherName}"
+                                                   Style="{StaticResource HeadingText}"
+                                                   FontSize="16"
+                                                   Foreground="{StaticResource TextBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,6,0,0"/>
+                                        <TextBlock Text="Platform"
+                                                   Style="{StaticResource SmallText}"
+                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                   HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Workshop Mods List -->
+                            <TextBlock Text="Subscribed Workshop Mods"
+                                       Style="{StaticResource SubheadingText}"
+                                       Margin="0,20,0,12"
+                                       Visibility="{Binding HasWorkshopMods, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                            <ItemsControl ItemsSource="{Binding WorkshopMods}" MaxHeight="300">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource InstalledModCard}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="8" Margin="0,0,12,0">
+                                                    <Border.Background>
+                                                        <SolidColorBrush Color="{Binding IconColorValue}"/>
+                                                    </Border.Background>
+                                                    <TextBlock Text="{Binding IconEmoji}" FontSize="18"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}"
+                                                               Style="{StaticResource BodyText}"
+                                                               FontWeight="Medium"/>
+                                                    <TextBlock Text="{Binding FileSizeFormatted}"
+                                                               Style="{StaticResource SmallText}"
+                                                               Foreground="{StaticResource TextMutedBrush}"/>
+                                                </StackPanel>
+
+                                                <Border Grid.Column="2" Background="#1B2838" CornerRadius="4" Padding="8,4" VerticalAlignment="Center">
+                                                    <TextBlock Text="WORKSHOP" FontSize="9" FontWeight="Bold" Foreground="#66C0F4"/>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- No Workshop Mods -->
+                            <Border Visibility="{Binding HasWorkshopMods, Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                                    Background="#10FFFFFF" CornerRadius="12" Padding="24" Margin="0,12,0,0">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="📦" FontSize="36" HorizontalAlignment="Center" Opacity="0.5"/>
+                                    <TextBlock Text="No Workshop mods subscribed"
+                                               Style="{StaticResource BodyText}"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,8,0,4"/>
+                                    <TextBlock Text="Subscribe to mods in Steam Workshop to see them here"
+                                               Style="{StaticResource SmallText}"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ============================================ -->
+                    <!-- POPULAR MOD SOURCES                          -->
+                    <!-- ============================================ -->
+                    <Border Style="{StaticResource GlassCard}" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="Popular Mod Sources"
+                                       Style="{StaticResource HeadingText}"
+                                       FontSize="18"
+                                       Margin="0,0,0,16"/>
+
+                            <WrapPanel Orientation="Horizontal">
+                                <!-- Nexus Mods -->
+                                <Border Style="{StaticResource ModManagerCard}" Width="180" Padding="16" Margin="0,0,12,12"
+                                        MouseLeftButtonUp="OpenNexusMods" Cursor="Hand">
+                                    <StackPanel>
+                                        <Border Width="40" Height="40" CornerRadius="8" Background="#DA8E35" Margin="0,0,0,12">
+                                            <TextBlock Text="N" FontSize="22" FontWeight="Bold" Foreground="White"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
-
-                                        <!-- Mod Info -->
-                                        <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
-                                            <Grid>
-                                                <TextBlock Text="{Binding Name}" Style="{StaticResource SubheadingText}"/>
-                                                <TextBlock Text="{Binding SourceName}"
-                                                           Style="{StaticResource SmallText}"
-                                                           Foreground="{StaticResource TextMutedBrush}"
-                                                           HorizontalAlignment="Right"/>
-                                            </Grid>
-                                            <TextBlock Text="{Binding ShortDescription}"
-                                                       Style="{StaticResource SecondaryText}"
-                                                       Margin="0,4,0,0"
-                                                       TextTrimming="CharacterEllipsis"/>
-                                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                                <TextBlock Style="{StaticResource SmallText}" Margin="0,0,16,0">
-                                                    <Run Text="⭐"/>
-                                                    <Run Text="{Binding RatingFormatted, Mode=OneWay}"/>
-                                                </TextBlock>
-                                                <TextBlock Style="{StaticResource SmallText}" Margin="0,0,16,0">
-                                                    <Run Text="↓"/>
-                                                    <Run Text="{Binding DownloadCountFormatted, Mode=OneWay}"/>
-                                                </TextBlock>
-                                                <TextBlock Text="{Binding CategoryName}"
-                                                           Style="{StaticResource SmallText}"
-                                                           Foreground="{StaticResource AccentBrush}"/>
-                                            </StackPanel>
-                                        </StackPanel>
-
-                                        <!-- Install Button -->
-                                        <Button Grid.Column="2"
-                                                Content="{Binding InstallButtonText}"
-                                                Style="{StaticResource AccentButton}"
-                                                Command="{Binding DataContext.InstallModCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                                CommandParameter="{Binding}"
-                                                VerticalAlignment="Center"
-                                                IsEnabled="{Binding IsInstalled, Converter={StaticResource InverseBoolConverter}}"/>
-                                    </Grid>
+                                        <TextBlock Text="Nexus Mods" Style="{StaticResource BodyText}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Largest mod repository" Style="{StaticResource SmallText}"
+                                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0"/>
+                                    </StackPanel>
                                 </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+
+                                <!-- Thunderstore -->
+                                <Border Style="{StaticResource ModManagerCard}" Width="180" Padding="16" Margin="0,0,12,12"
+                                        MouseLeftButtonUp="OpenThunderstore" Cursor="Hand">
+                                    <StackPanel>
+                                        <Border Width="40" Height="40" CornerRadius="8" Background="#00BFFF" Margin="0,0,0,12">
+                                            <TextBlock Text="⚡" FontSize="20"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Text="Thunderstore" Style="{StaticResource BodyText}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Unity game mods" Style="{StaticResource SmallText}"
+                                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- CurseForge -->
+                                <Border Style="{StaticResource ModManagerCard}" Width="180" Padding="16" Margin="0,0,12,12"
+                                        MouseLeftButtonUp="OpenCurseForge" Cursor="Hand">
+                                    <StackPanel>
+                                        <Border Width="40" Height="40" CornerRadius="8" Background="#F16436" Margin="0,0,0,12">
+                                            <TextBlock Text="🔥" FontSize="20"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Text="CurseForge" Style="{StaticResource BodyText}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Minecraft &amp; more" Style="{StaticResource SmallText}"
+                                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- ModDB -->
+                                <Border Style="{StaticResource ModManagerCard}" Width="180" Padding="16" Margin="0,0,12,12"
+                                        MouseLeftButtonUp="OpenModDB" Cursor="Hand">
+                                    <StackPanel>
+                                        <Border Width="40" Height="40" CornerRadius="8" Background="#94C11F" Margin="0,0,0,12">
+                                            <TextBlock Text="M" FontSize="22" FontWeight="Bold" Foreground="White"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Text="ModDB" Style="{StaticResource BodyText}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Classic mod database" Style="{StaticResource SmallText}"
+                                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- INSTALLED MODS SIDEBAR -->
-            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="20">
+            <!-- ============================================ -->
+            <!-- RIGHT SIDEBAR - INSTALLED MODS               -->
+            <!-- ============================================ -->
+            <Border Grid.Column="1" Style="{StaticResource GlassCard}" Padding="20">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <!-- Header -->
-                    <TextBlock Grid.Row="0" Text="Installed Mods" Style="{StaticResource HeadingText}" Margin="0,0,0,16"/>
+                    <TextBlock Grid.Row="0" Text="All Installed Mods"
+                               Style="{StaticResource HeadingText}"
+                               FontSize="18"
+                               Margin="0,0,0,16"/>
 
-                    <!-- Stats -->
+                    <!-- Stats Cards -->
                     <Grid Grid.Row="1" Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Background="{StaticResource TertiaryBrush}"
-                                CornerRadius="8" Padding="12" Margin="0,0,6,0">
+                        <Border Grid.Column="0" Background="#0A0D12" CornerRadius="12" Padding="16">
                             <StackPanel HorizontalAlignment="Center">
                                 <TextBlock Text="{Binding TotalModsInstalled}"
-                                           Style="{StaticResource HeadingText}"
-                                           HorizontalAlignment="Center"/>
-                                <TextBlock Text="Total"
+                                           FontSize="32" FontWeight="Bold"
+                                           HorizontalAlignment="Center">
+                                    <TextBlock.Foreground>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#7A3DF0" Offset="0"/>
+                                            <GradientStop Color="#EC4899" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </TextBlock.Foreground>
+                                </TextBlock>
+                                <TextBlock Text="Total Mods"
                                            Style="{StaticResource SmallText}"
                                            Foreground="{StaticResource TextMutedBrush}"
                                            HorizontalAlignment="Center"/>
                             </StackPanel>
                         </Border>
 
-                        <Border Grid.Column="1" Background="{StaticResource TertiaryBrush}"
-                                CornerRadius="8" Padding="12" Margin="6,0,0,0">
+                        <Border Grid.Column="2" Background="#0A0D12" CornerRadius="12" Padding="16">
                             <StackPanel HorizontalAlignment="Center">
                                 <TextBlock Text="{Binding EnabledModsCount}"
-                                           Style="{StaticResource HeadingText}"
-                                           Foreground="{StaticResource SuccessBrush}"
+                                           FontSize="32" FontWeight="Bold"
+                                           Foreground="#10B981"
                                            HorizontalAlignment="Center"/>
                                 <TextBlock Text="Active"
                                            Style="{StaticResource SmallText}"
@@ -348,104 +665,141 @@
                     </Grid>
 
                     <!-- Installed Mods List -->
-                    <ScrollViewer Grid.Row="2"
-                                  VerticalScrollBarVisibility="Auto"
-                                  HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding InstalledMods}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Style="{StaticResource Card}"
-                                            Background="{StaticResource TertiaryBrush}"
-                                            Margin="0,0,0,8"
-                                            Padding="12">
+                                    <Border Style="{StaticResource InstalledModCard}">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto"/>
                                                 <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
                                             </Grid.RowDefinitions>
 
-                                            <!-- Name and Delete -->
+                                            <!-- Top Row: Icon, Name, Delete -->
                                             <Grid Grid.Row="0">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Border Width="24" Height="24"
-                                                            Background="{Binding IconColor, Converter={StaticResource HexColorToBrushConverter}}"
-                                                            CornerRadius="4"
-                                                            Margin="0,0,8,0">
-                                                        <TextBlock Text="{Binding IconEmoji}"
-                                                                   FontSize="12"
-                                                                   HorizontalAlignment="Center"
-                                                                   VerticalAlignment="Center"/>
-                                                    </Border>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <Border Grid.Column="0" Width="32" Height="32" CornerRadius="6" Margin="0,0,10,0">
+                                                    <Border.Background>
+                                                        <SolidColorBrush Color="{Binding IconColorValue}"/>
+                                                    </Border.Background>
+                                                    <TextBlock Text="{Binding IconEmoji}" FontSize="14"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Name}"
                                                                Style="{StaticResource BodyText}"
-                                                               FontWeight="SemiBold"
-                                                               VerticalAlignment="Center"/>
+                                                               FontWeight="Medium"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                                        <TextBlock Text="{Binding Version, StringFormat='v{0}'}"
+                                                                   Style="{StaticResource SmallText}"
+                                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                                   Margin="0,0,8,0"/>
+                                                        <TextBlock Text="{Binding SourceName}"
+                                                                   Style="{StaticResource SmallText}"
+                                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                                    </StackPanel>
                                                 </StackPanel>
-                                                <Button Content="🗑️"
-                                                        Style="{StaticResource IconButton}"
+
+                                                <Button Grid.Column="2"
+                                                        Content="🗑️"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        Foreground="{StaticResource TextMutedBrush}"
+                                                        FontSize="14"
+                                                        Padding="6"
+                                                        Cursor="Hand"
                                                         Command="{Binding DataContext.UninstallModCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                                         CommandParameter="{Binding}"
-                                                        HorizontalAlignment="Right"
-                                                        Padding="6"
-                                                        FontSize="12"
                                                         ToolTip="Uninstall mod"/>
                                             </Grid>
 
-                                            <!-- Version and Source -->
-                                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,6,0,8">
-                                                <TextBlock Text="{Binding Version, StringFormat='v{0}'}"
-                                                           Style="{StaticResource SmallText}"
-                                                           Margin="0,0,12,0"/>
-                                                <TextBlock Text="{Binding SourceName}"
-                                                           Style="{StaticResource SmallText}"
-                                                           Foreground="{StaticResource TextMutedBrush}"/>
-                                            </StackPanel>
-
-                                            <!-- Toggle Button -->
-                                            <Button Grid.Row="2"
-                                                    Content="{Binding StatusText}"
-                                                    Background="{Binding StatusColor, Converter={StaticResource HexColorToBrushConverter}}"
-                                                    Foreground="White"
-                                                    BorderThickness="0"
-                                                    Padding="12,6"
-                                                    FontSize="11"
-                                                    HorizontalAlignment="Left"
-                                                    Command="{Binding DataContext.ToggleModCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                                    CommandParameter="{Binding}"
-                                                    Cursor="Hand">
-                                                <Button.Style>
-                                                    <Style TargetType="Button">
-                                                        <Setter Property="Template">
-                                                            <Setter.Value>
-                                                                <ControlTemplate TargetType="Button">
-                                                                    <Border Background="{TemplateBinding Background}"
-                                                                            CornerRadius="4"
-                                                                            Padding="{TemplateBinding Padding}">
-                                                                        <ContentPresenter HorizontalAlignment="Center"
-                                                                                          VerticalAlignment="Center"/>
-                                                                    </Border>
-                                                                </ControlTemplate>
-                                                            </Setter.Value>
-                                                        </Setter>
-                                                    </Style>
-                                                </Button.Style>
-                                            </Button>
+                                            <!-- Bottom Row: Toggle Status -->
+                                            <Grid Grid.Row="1" Margin="0,10,0,0">
+                                                <Button HorizontalAlignment="Left"
+                                                        Command="{Binding DataContext.ToggleModCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                        CommandParameter="{Binding}"
+                                                        Cursor="Hand">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button">
+                                                            <Setter Property="Template">
+                                                                <Setter.Value>
+                                                                    <ControlTemplate TargetType="Button">
+                                                                        <Border x:Name="StatusBorder"
+                                                                                CornerRadius="6"
+                                                                                Padding="12,6">
+                                                                            <TextBlock x:Name="StatusText"
+                                                                                       Text="{Binding StatusText}"
+                                                                                       FontSize="11"
+                                                                                       FontWeight="SemiBold"/>
+                                                                        </Border>
+                                                                        <ControlTemplate.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                                                <Setter TargetName="StatusBorder" Property="Background" Value="#1510B981"/>
+                                                                                <Setter TargetName="StatusText" Property="Foreground" Value="#10B981"/>
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                                                                <Setter TargetName="StatusBorder" Property="Background" Value="#15EF4444"/>
+                                                                                <Setter TargetName="StatusText" Property="Foreground" Value="#EF4444"/>
+                                                                            </DataTrigger>
+                                                                        </ControlTemplate.Triggers>
+                                                                    </ControlTemplate>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </Grid>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
-
-                    <!-- Summary -->
-                    <TextBlock Grid.Row="3"
-                               Text="{Binding EnabledModsCount, StringFormat='{}{0} mods active'}"
-                               Style="{StaticResource SecondaryText}"
-                               HorizontalAlignment="Center"
-                               Margin="0,12,0,0"/>
                 </Grid>
             </Border>
         </Grid>
+
+        <!-- ============================================ -->
+        <!-- LOADING OVERLAY                              -->
+        <!-- ============================================ -->
+        <Border Grid.RowSpan="3"
+                Background="#E0000000"
+                Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource GlassCard}"
+                    Padding="40"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="🔧" FontSize="48" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Scanning for mod managers..."
+                               Style="{StaticResource HeadingText}"
+                               HorizontalAlignment="Center"
+                               Margin="0,16,0,8"/>
+                    <TextBlock Text="Detecting Vortex, MO2, Steam Workshop, and more"
+                               Style="{StaticResource SecondaryText}"
+                               HorizontalAlignment="Center"/>
+
+                    <!-- Loading Bar -->
+                    <Border Margin="0,20,0,0" Height="4" CornerRadius="2" Background="#1A1F28" Width="200">
+                        <Border CornerRadius="2" HorizontalAlignment="Left" Width="80">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#7A3DF0" Offset="0"/>
+                                    <GradientStop Color="#06B6D4" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Border>
     </Grid>
 </Page>

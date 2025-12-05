@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -19,7 +20,13 @@ namespace OMNIA.ViewModels
         private readonly GameLibraryService _gameLibraryService;
         private readonly GamePlayHistoryService _playHistoryService;
         private readonly WebShortcutsService _webShortcutsService;
+        private readonly WidgetConfigService _widgetConfigService;
         private readonly DispatcherTimer _updateTimer;
+        private readonly DispatcherTimer _clockTimer;
+        private readonly DispatcherTimer _recentlyPlayedTimer;
+        private readonly DispatcherTimer _weatherTimer;
+        private readonly DispatcherTimer _countdownTimer;
+        private bool _disposed;
 
         // CPU Stats
         private double _cpuUsage;
@@ -117,6 +124,21 @@ namespace OMNIA.ViewModels
         public bool IsRazerCortexInstalled { get; private set; }
         public bool IsRTSSInstalled { get; private set; }
 
+        // Category Visibility (hide empty sections)
+        public bool HasAnyGamingPlatforms => IsSteamInstalled || IsEpicInstalled || IsGogInstalled ||
+            IsXboxInstalled || IsOriginInstalled || IsUbisoftInstalled || IsBattleNetInstalled ||
+            IsRockstarInstalled || IsAmazonGamesInstalled || IsItchInstalled || IsRiotClientInstalled ||
+            IsParadoxInstalled || IsHumbleInstalled;
+
+        public bool HasAnyCommunicationApps => IsDiscordInstalled || IsTeamSpeakInstalled ||
+            IsGuildedInstalled || IsVentriloInstalled || IsMumbleInstalled;
+
+        public bool HasAnyStreamingApps => IsOBSInstalled || IsStreamlabsInstalled ||
+            IsShadowPlayInstalled || IsMedalInstalled || IsXboxGameBarInstalled;
+
+        public bool HasAnyHardwareApps => IsMSIAfterburnerInstalled || IsGeForceExperienceInstalled ||
+            IsAMDAdrenalinInstalled || IsRazerCortexInstalled || IsRTSSInstalled;
+
         // Platform Filter Toggle
         private bool _showAllPlatforms = false;
         public bool ShowAllPlatforms
@@ -147,6 +169,35 @@ namespace OMNIA.ViewModels
         {
             get => _showAllUtilities;
             set => SetProperty(ref _showAllUtilities, value);
+        }
+
+        // Dashboard Stat Card Properties
+        private int _totalGamesCount;
+        public int TotalGamesCount
+        {
+            get => _totalGamesCount;
+            set => SetProperty(ref _totalGamesCount, value);
+        }
+
+        private int _totalHoursPlayed;
+        public int TotalHoursPlayed
+        {
+            get => _totalHoursPlayed;
+            set => SetProperty(ref _totalHoursPlayed, value);
+        }
+
+        private int _connectedPlatformsCount;
+        public int ConnectedPlatformsCount
+        {
+            get => _connectedPlatformsCount;
+            set => SetProperty(ref _connectedPlatformsCount, value);
+        }
+
+        private int _recentSessionsCount;
+        public int RecentSessionsCount
+        {
+            get => _recentSessionsCount;
+            set => SetProperty(ref _recentSessionsCount, value);
         }
 
         // Platform Launch Commands
@@ -199,9 +250,223 @@ namespace OMNIA.ViewModels
         public ObservableCollection<GameInfo> RecentlyPlayedGames { get; } = new ObservableCollection<GameInfo>();
         public ICommand LaunchGameCommand { get; }
 
+        // Carousel Navigation for Recently Played Games
+        private int _carouselStartIndex = 0;
+        private const int CarouselVisibleCount = 3;
+
+        public ObservableCollection<GameInfo> VisibleRecentlyPlayedGames { get; } = new ObservableCollection<GameInfo>();
+
+        public bool CanCarouselPrev => _carouselStartIndex > 0;
+        public bool CanCarouselNext => _carouselStartIndex + CarouselVisibleCount < RecentlyPlayedGames.Count;
+
+        public ICommand CarouselPrevCommand { get; }
+        public ICommand CarouselNextCommand { get; }
+
+        private void CarouselPrev()
+        {
+            if (_carouselStartIndex > 0)
+            {
+                _carouselStartIndex--;
+                UpdateVisibleGames();
+            }
+        }
+
+        private void CarouselNext()
+        {
+            if (_carouselStartIndex + CarouselVisibleCount < RecentlyPlayedGames.Count)
+            {
+                _carouselStartIndex++;
+                UpdateVisibleGames();
+            }
+        }
+
+        private void UpdateVisibleGames()
+        {
+            VisibleRecentlyPlayedGames.Clear();
+            var visibleGames = RecentlyPlayedGames.Skip(_carouselStartIndex).Take(CarouselVisibleCount);
+            foreach (var game in visibleGames)
+            {
+                VisibleRecentlyPlayedGames.Add(game);
+            }
+            OnPropertyChanged(nameof(CanCarouselPrev));
+            OnPropertyChanged(nameof(CanCarouselNext));
+        }
+
         // Web Shortcuts
         public ObservableCollection<WebShortcut> WebShortcuts { get; } = new ObservableCollection<WebShortcut>();
         public ICommand OpenWebShortcutCommand { get; }
+
+        // Widget Visibility (based on user configuration)
+        private bool _isClockWidgetVisible = true;
+        public bool IsClockWidgetVisible
+        {
+            get => _isClockWidgetVisible;
+            set => SetProperty(ref _isClockWidgetVisible, value);
+        }
+
+        private bool _isSystemStatsWidgetVisible = true;
+        public bool IsSystemStatsWidgetVisible
+        {
+            get => _isSystemStatsWidgetVisible;
+            set => SetProperty(ref _isSystemStatsWidgetVisible, value);
+        }
+
+        private bool _isRecentGamesWidgetVisible = true;
+        public bool IsRecentGamesWidgetVisible
+        {
+            get => _isRecentGamesWidgetVisible;
+            set => SetProperty(ref _isRecentGamesWidgetVisible, value);
+        }
+
+        private bool _isWeatherWidgetVisible;
+        public bool IsWeatherWidgetVisible
+        {
+            get => _isWeatherWidgetVisible;
+            set => SetProperty(ref _isWeatherWidgetVisible, value);
+        }
+
+        private bool _isNotesWidgetVisible;
+        public bool IsNotesWidgetVisible
+        {
+            get => _isNotesWidgetVisible;
+            set => SetProperty(ref _isNotesWidgetVisible, value);
+        }
+
+        private bool _isGoalsWidgetVisible;
+        public bool IsGoalsWidgetVisible
+        {
+            get => _isGoalsWidgetVisible;
+            set => SetProperty(ref _isGoalsWidgetVisible, value);
+        }
+
+        private bool _isCountdownWidgetVisible;
+        public bool IsCountdownWidgetVisible
+        {
+            get => _isCountdownWidgetVisible;
+            set => SetProperty(ref _isCountdownWidgetVisible, value);
+        }
+
+        private bool _canAddMoreWidgets = true;
+        public bool CanAddMoreWidgets
+        {
+            get => _canAddMoreWidgets;
+            set => SetProperty(ref _canAddMoreWidgets, value);
+        }
+
+        // Clock Widget Properties
+        private string _currentTime = "12:00";
+        public string CurrentTime
+        {
+            get => _currentTime;
+            set => SetProperty(ref _currentTime, value);
+        }
+
+        private string _timePeriod = "AM";
+        public string TimePeriod
+        {
+            get => _timePeriod;
+            set => SetProperty(ref _timePeriod, value);
+        }
+
+        private string _currentDate = "";
+        public string CurrentDate
+        {
+            get => _currentDate;
+            set => SetProperty(ref _currentDate, value);
+        }
+
+        private string _welcomeGreeting = "Welcome back";
+        public string WelcomeGreeting
+        {
+            get => _welcomeGreeting;
+            set => SetProperty(ref _welcomeGreeting, value);
+        }
+
+        private string _userDisplayName = "Gamer";
+        public string UserDisplayName
+        {
+            get => _userDisplayName;
+            set => SetProperty(ref _userDisplayName, value);
+        }
+
+        private string _timeZoneDisplay = "";
+        public string TimeZoneDisplay
+        {
+            get => _timeZoneDisplay;
+            set => SetProperty(ref _timeZoneDisplay, value);
+        }
+
+        // Weather Widget Properties
+        private readonly WeatherService _weatherService = new WeatherService();
+        private string _weatherTemperature = "--°";
+        public string WeatherTemperature
+        {
+            get => _weatherTemperature;
+            set => SetProperty(ref _weatherTemperature, value);
+        }
+
+        private string _weatherCondition = "Loading...";
+        public string WeatherCondition
+        {
+            get => _weatherCondition;
+            set => SetProperty(ref _weatherCondition, value);
+        }
+
+        private string _weatherIcon = "🌡️";
+        public string WeatherIcon
+        {
+            get => _weatherIcon;
+            set => SetProperty(ref _weatherIcon, value);
+        }
+
+        private string _weatherLocation = "Detecting...";
+        public string WeatherLocation
+        {
+            get => _weatherLocation;
+            set => SetProperty(ref _weatherLocation, value);
+        }
+
+        private string _weatherHighLow = "";
+        public string WeatherHighLow
+        {
+            get => _weatherHighLow;
+            set => SetProperty(ref _weatherHighLow, value);
+        }
+
+        private int _weatherHumidity;
+        public int WeatherHumidity
+        {
+            get => _weatherHumidity;
+            set => SetProperty(ref _weatherHumidity, value);
+        }
+
+        private double _weatherWindSpeed;
+        public double WeatherWindSpeed
+        {
+            get => _weatherWindSpeed;
+            set => SetProperty(ref _weatherWindSpeed, value);
+        }
+
+        // Notes Widget Properties
+        private string _quickNote = "";
+        public string QuickNote
+        {
+            get => _quickNote;
+            set
+            {
+                if (SetProperty(ref _quickNote, value))
+                    SaveQuickNote();
+            }
+        }
+
+        // Goals Widget Properties
+        public ObservableCollection<GamingGoal> GamingGoals { get; } = new ObservableCollection<GamingGoal>();
+
+        // Countdown Widget Properties
+        public ObservableCollection<CountdownEvent> CountdownEvents { get; } = new ObservableCollection<CountdownEvent>();
+
+        // Enabled widgets collection for dynamic binding
+        public ObservableCollection<DashboardWidgetConfig> EnabledWidgets { get; } = new ObservableCollection<DashboardWidgetConfig>();
 
         public DashboardViewModel()
         {
@@ -211,8 +476,14 @@ namespace OMNIA.ViewModels
             _gameLibraryService = new GameLibraryService();
             _playHistoryService = new GamePlayHistoryService();
             _webShortcutsService = new WebShortcutsService();
+            _widgetConfigService = new WidgetConfigService();
             DetectGamingPlatforms();
             LoadWebShortcuts();
+            LoadWidgetConfiguration();
+
+            // Initialize carousel commands
+            CarouselPrevCommand = new RelayCommand(_ => CarouselPrev());
+            CarouselNextCommand = new RelayCommand(_ => CarouselNext());
 
             // Initialize launch commands
             LaunchSteamCommand = new RelayCommand(_ => LaunchPlatform("Steam"));
@@ -269,6 +540,9 @@ namespace OMNIA.ViewModels
             // Load recently played games
             LoadRecentlyPlayedGames();
 
+            // Initialize stat card values
+            UpdateDashboardStats();
+
             // Subscribe to game launch events to update recently played immediately
             GameLaunchEventService.Instance.GameLaunched += (s, e) =>
             {
@@ -297,13 +571,50 @@ namespace OMNIA.ViewModels
             _updateTimer.Tick += (s, e) => UpdateStats();
             _updateTimer.Start();
 
-            // Setup timer for refreshing recently played games every 10 seconds
-            var recentlyPlayedTimer = new DispatcherTimer
+            // Setup timer for refreshing recently played games and stats every 10 seconds
+            _recentlyPlayedTimer = new DispatcherTimer
             {
                 Interval = TimeSpan.FromSeconds(10)
             };
-            recentlyPlayedTimer.Tick += (s, e) => LoadRecentlyPlayedGames();
-            recentlyPlayedTimer.Start();
+            _recentlyPlayedTimer.Tick += (s, e) =>
+            {
+                LoadRecentlyPlayedGames();
+                UpdateDashboardStats();
+            };
+            _recentlyPlayedTimer.Start();
+
+            // Setup clock timer (updates every second for accurate time)
+            UpdateClock();
+            _clockTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(1)
+            };
+            _clockTimer.Tick += (s, e) => UpdateClock();
+            _clockTimer.Start();
+
+            // Load widget data
+            LoadQuickNote();
+            LoadGamingGoals();
+            LoadCountdownEvents();
+
+            // Load weather data asynchronously
+            _ = LoadWeatherAsync();
+
+            // Setup weather refresh timer (every 30 minutes)
+            _weatherTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMinutes(30)
+            };
+            _weatherTimer.Tick += async (s, e) => await LoadWeatherAsync();
+            _weatherTimer.Start();
+
+            // Setup countdown refresh timer (every minute for accurate countdowns)
+            _countdownTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMinutes(1)
+            };
+            _countdownTimer.Tick += (s, e) => RefreshCountdownDisplays();
+            _countdownTimer.Start();
         }
 
         private void UpdateStats()
@@ -331,6 +642,24 @@ namespace OMNIA.ViewModels
             {
                 System.Diagnostics.Debug.WriteLine($"Dashboard monitoring error: {ex.Message}");
             }
+        }
+
+        private void UpdateClock()
+        {
+            var now = DateTime.Now;
+            CurrentTime = now.ToString("h:mm");
+            TimePeriod = now.ToString("tt");
+            CurrentDate = now.ToString("dddd, MMMM d");
+            TimeZoneDisplay = TimeZoneInfo.Local.DisplayName;
+
+            // Time-based greeting
+            WelcomeGreeting = now.Hour switch
+            {
+                >= 5 and < 12 => "Good morning",
+                >= 12 and < 17 => "Good afternoon",
+                >= 17 and < 21 => "Good evening",
+                _ => "Good night"
+            };
         }
 
         private void DetectGamingPlatforms()
@@ -730,10 +1059,10 @@ namespace OMNIA.ViewModels
                 // Clear the collection
                 RecentlyPlayedGames.Clear();
 
-                // Find matching games and add them to the collection (up to 3 valid games)
+                // Find matching games and add them to the collection (up to 10 for carousel)
                 foreach (var kvp in allPlayedGames)
                 {
-                    if (RecentlyPlayedGames.Count >= 3)
+                    if (RecentlyPlayedGames.Count >= 10)
                         break;
 
                     var gameId = kvp.Key;
@@ -743,54 +1072,45 @@ namespace OMNIA.ViewModels
                         // Update the LastPlayed property with the tracked time
                         game.LastPlayed = kvp.Value;
 
-                        // Load HORIZONTAL cover image for recently played banner cards
-                        // Priority: library_hero.jpg (1920x620) > header.jpg (460x215) > fallback to portrait
-                        string? heroImagePath = null;
+                        // Load VERTICAL cover image for recently played cards (portrait 2:3 ratio)
+                        // Priority: library_600x900.jpg > CoverImagePath > header.jpg fallback
+                        string? coverImagePath = null;
 
                         if (!string.IsNullOrEmpty(game.CoverImagePath))
                         {
                             var imageDir = Path.GetDirectoryName(game.CoverImagePath);
                             if (imageDir != null)
                             {
-                                // Try library_hero.jpg first (best for banners)
-                                var heroPath = Path.Combine(imageDir, "library_hero.jpg");
-                                if (File.Exists(heroPath))
+                                // Try library_600x900.jpg first (Steam portrait cover)
+                                var portraitPath = Path.Combine(imageDir, "library_600x900.jpg");
+                                if (File.Exists(portraitPath))
                                 {
-                                    heroImagePath = heroPath;
+                                    coverImagePath = portraitPath;
                                 }
-                                else
+                                else if (File.Exists(game.CoverImagePath))
                                 {
-                                    // Try header.jpg (smaller but still horizontal)
-                                    var headerPath = Path.Combine(imageDir, "header.jpg");
-                                    if (File.Exists(headerPath))
-                                    {
-                                        heroImagePath = headerPath;
-                                    }
-                                    else
-                                    {
-                                        // Fallback to whatever CoverImagePath we have
-                                        heroImagePath = game.CoverImagePath;
-                                    }
+                                    // Use existing CoverImagePath
+                                    coverImagePath = game.CoverImagePath;
                                 }
                             }
                         }
 
-                        if (!string.IsNullOrEmpty(heroImagePath) && File.Exists(heroImagePath))
+                        if (!string.IsNullOrEmpty(coverImagePath) && File.Exists(coverImagePath))
                         {
                             try
                             {
                                 var bitmap = new BitmapImage();
                                 bitmap.BeginInit();
                                 bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                                bitmap.UriSource = new Uri(heroImagePath, UriKind.Absolute);
-                                bitmap.DecodePixelHeight = 320; // Optimize for 160px card height
+                                bitmap.UriSource = new Uri(coverImagePath, UriKind.Absolute);
+                                bitmap.DecodePixelHeight = 540; // Optimize for 270px card height
                                 bitmap.EndInit();
                                 bitmap.Freeze();
                                 game.CoverImage = bitmap;
                             }
                             catch (Exception imgEx)
                             {
-                                System.Diagnostics.Debug.WriteLine($"Failed to load hero image for {game.Name}: {imgEx.Message}");
+                                System.Diagnostics.Debug.WriteLine($"Failed to load cover image for {game.Name}: {imgEx.Message}");
                                 game.CoverImage = null;
                             }
                         }
@@ -798,6 +1118,10 @@ namespace OMNIA.ViewModels
                         RecentlyPlayedGames.Add(game);
                     }
                 }
+
+                // Update visible games for carousel (reset to start)
+                _carouselStartIndex = 0;
+                UpdateVisibleGames();
             }
             catch (Exception ex)
             {
@@ -805,7 +1129,7 @@ namespace OMNIA.ViewModels
             }
         }
 
-        private void LaunchGame(object? parameter)
+        public void LaunchGame(object? parameter)
         {
             if (parameter is GameInfo game)
             {
@@ -824,6 +1148,9 @@ namespace OMNIA.ViewModels
                             UseShellExecute = true
                         });
 
+                        // Start monitoring the game process for session tracking
+                        GameProcessMonitoringService.Instance.StartMonitoring(game);
+
                         // Reload recently played games to reflect the change
                         LoadRecentlyPlayedGames();
                     }
@@ -835,9 +1162,49 @@ namespace OMNIA.ViewModels
             }
         }
 
+        private void UpdateDashboardStats()
+        {
+            // Count total games
+            var allGames = _gameLibraryService.GetAllGames();
+            TotalGamesCount = allGames?.Count ?? 0;
+
+            // Get real playtime data
+            TotalHoursPlayed = (int)Math.Round(_playHistoryService.GetTotalPlaytimeHours());
+
+            // Count connected platforms (installed ones)
+            var platformCount = 0;
+            if (IsSteamInstalled) platformCount++;
+            if (IsEpicInstalled) platformCount++;
+            if (IsGogInstalled) platformCount++;
+            if (IsXboxInstalled) platformCount++;
+            if (IsOriginInstalled) platformCount++;
+            if (IsUbisoftInstalled) platformCount++;
+            if (IsBattleNetInstalled) platformCount++;
+            if (IsRockstarInstalled) platformCount++;
+            if (IsAmazonGamesInstalled) platformCount++;
+            if (IsItchInstalled) platformCount++;
+            if (IsRiotClientInstalled) platformCount++;
+            if (IsParadoxInstalled) platformCount++;
+            if (IsHumbleInstalled) platformCount++;
+            ConnectedPlatformsCount = platformCount;
+
+            // Count recent sessions (last 7 days)
+            RecentSessionsCount = _playHistoryService.GetSessionCountInLastDays(7);
+        }
+
         public void Dispose()
         {
+            if (_disposed) return;
+            _disposed = true;
+
+            // Stop all timers
             _updateTimer?.Stop();
+            _clockTimer?.Stop();
+            _recentlyPlayedTimer?.Stop();
+            _weatherTimer?.Stop();
+            _countdownTimer?.Stop();
+
+            // Dispose hardware service
             _hardwareService?.Dispose();
         }
 
@@ -920,5 +1287,243 @@ namespace OMNIA.ViewModels
                 OpenUrl(shortcut.Url);
             }
         }
+
+        private void LoadWidgetConfiguration()
+        {
+            try
+            {
+                var enabledWidgets = _widgetConfigService.GetEnabledWidgets();
+                var enabledIds = enabledWidgets.Select(w => w.Id).ToHashSet();
+
+                // Update visibility for each widget type
+                IsClockWidgetVisible = enabledIds.Contains("clock");
+                IsSystemStatsWidgetVisible = enabledIds.Contains("system_stats");
+                IsRecentGamesWidgetVisible = enabledIds.Contains("recent_games");
+                IsWeatherWidgetVisible = enabledIds.Contains("weather");
+                IsNotesWidgetVisible = enabledIds.Contains("notes");
+                IsGoalsWidgetVisible = enabledIds.Contains("goals");
+                IsCountdownWidgetVisible = enabledIds.Contains("countdown");
+
+                // Update can add more widgets
+                CanAddMoreWidgets = _widgetConfigService.CanAddWidget();
+
+                // Update enabled widgets collection
+                EnabledWidgets.Clear();
+                foreach (var widget in enabledWidgets)
+                {
+                    EnabledWidgets.Add(widget);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Failed to load widget config: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Refreshes widget configuration (called after editing widgets)
+        /// </summary>
+        public void RefreshWidgets()
+        {
+            LoadWidgetConfiguration();
+        }
+
+        #region Weather Widget Methods
+
+        private async Task LoadWeatherAsync()
+        {
+            try
+            {
+                var weather = await _weatherService.GetWeatherAsync();
+                WeatherTemperature = weather.TemperatureDisplay;
+                WeatherCondition = weather.Condition;
+                WeatherIcon = weather.Icon;
+                WeatherLocation = weather.LocationDisplay;
+                WeatherHighLow = weather.HighLowDisplay;
+                WeatherHumidity = weather.Humidity;
+                WeatherWindSpeed = weather.WindSpeed;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Weather load error: {ex.Message}");
+                WeatherCondition = "Unavailable";
+            }
+        }
+
+        #endregion
+
+        #region Notes Widget Methods
+
+        private static readonly string NotesFilePath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "OMNIA", "quick_note.txt");
+
+        private void LoadQuickNote()
+        {
+            try
+            {
+                if (File.Exists(NotesFilePath))
+                {
+                    _quickNote = File.ReadAllText(NotesFilePath);
+                    OnPropertyChanged(nameof(QuickNote));
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Notes load error: {ex.Message}");
+            }
+        }
+
+        private void SaveQuickNote()
+        {
+            try
+            {
+                var dir = Path.GetDirectoryName(NotesFilePath);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                    Directory.CreateDirectory(dir);
+                File.WriteAllText(NotesFilePath, _quickNote ?? "");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Notes save error: {ex.Message}");
+            }
+        }
+
+        #endregion
+
+        #region Goals Widget Methods
+
+        private static readonly string GoalsFilePath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "OMNIA", "gaming_goals.json");
+
+        private void LoadGamingGoals()
+        {
+            try
+            {
+                GamingGoals.Clear();
+                if (File.Exists(GoalsFilePath))
+                {
+                    var json = File.ReadAllText(GoalsFilePath);
+                    var goals = System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.List<GamingGoal>>(json);
+                    if (goals != null)
+                    {
+                        foreach (var goal in goals.OrderBy(g => g.IsCompleted).ThenByDescending(g => g.CreatedDate))
+                            GamingGoals.Add(goal);
+                    }
+                }
+
+                // Add sample goals if empty
+                if (GamingGoals.Count == 0)
+                {
+                    GamingGoals.Add(new GamingGoal { Title = "Reach Diamond Rank", GameName = "Valorant" });
+                    GamingGoals.Add(new GamingGoal { Title = "100% Completion", GameName = "Elden Ring" });
+                    GamingGoals.Add(new GamingGoal { Title = "Win 10 matches", GameName = "Apex Legends" });
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Goals load error: {ex.Message}");
+            }
+        }
+
+        public void SaveGamingGoals()
+        {
+            try
+            {
+                var dir = Path.GetDirectoryName(GoalsFilePath);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                    Directory.CreateDirectory(dir);
+                var json = System.Text.Json.JsonSerializer.Serialize(GamingGoals.ToList());
+                File.WriteAllText(GoalsFilePath, json);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Goals save error: {ex.Message}");
+            }
+        }
+
+        public void ToggleGoalComplete(GamingGoal goal)
+        {
+            goal.IsCompleted = !goal.IsCompleted;
+            goal.CompletedDate = goal.IsCompleted ? DateTime.Now : null;
+            SaveGamingGoals();
+            OnPropertyChanged(nameof(GamingGoals));
+        }
+
+        #endregion
+
+        #region Countdown Widget Methods
+
+        private static readonly string CountdownFilePath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "OMNIA", "countdowns.json");
+
+        private void LoadCountdownEvents()
+        {
+            try
+            {
+                CountdownEvents.Clear();
+                if (File.Exists(CountdownFilePath))
+                {
+                    var json = File.ReadAllText(CountdownFilePath);
+                    var events = System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.List<CountdownEvent>>(json);
+                    if (events != null)
+                    {
+                        foreach (var evt in events.OrderBy(e => e.TargetDate))
+                            CountdownEvents.Add(evt);
+                    }
+                }
+
+                // Add sample events if empty
+                if (CountdownEvents.Count == 0)
+                {
+                    CountdownEvents.Add(new CountdownEvent
+                    {
+                        Title = "GTA VI",
+                        TargetDate = new DateTime(2025, 10, 1),
+                        AccentColor = "#FF6B35"
+                    });
+                    CountdownEvents.Add(new CountdownEvent
+                    {
+                        Title = "Next Gaming Session",
+                        TargetDate = DateTime.Today.AddDays(1).AddHours(19),
+                        AccentColor = "#8B5CF6"
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Countdown load error: {ex.Message}");
+            }
+        }
+
+        public void SaveCountdownEvents()
+        {
+            try
+            {
+                var dir = Path.GetDirectoryName(CountdownFilePath);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                    Directory.CreateDirectory(dir);
+                var json = System.Text.Json.JsonSerializer.Serialize(CountdownEvents.ToList());
+                File.WriteAllText(CountdownFilePath, json);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Countdown save error: {ex.Message}");
+            }
+        }
+
+        private void RefreshCountdownDisplays()
+        {
+            // Trigger property changed for all countdown events to update displays
+            foreach (var evt in CountdownEvents)
+            {
+                // Force UI refresh by notifying collection changed
+            }
+            OnPropertyChanged(nameof(CountdownEvents));
+        }
+
+        #endregion
     }
 }

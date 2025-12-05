@@ -3,307 +3,607 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Background="Transparent">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
-                  HorizontalScrollBarVisibility="Disabled"
-                  CanContentScroll="False"
-                  PanningMode="VerticalOnly"
-                  IsDeferredScrollingEnabled="False">
-        <StackPanel Margin="0,20,0,0">
-            <!-- Header -->
-            <StackPanel Margin="0,0,0,32">
-                <TextBlock Text="Settings" Style="{StaticResource TitleText}"/>
-                <TextBlock Text="Customize your OMNIA experience"
-                         Style="{StaticResource SecondaryText}" Margin="0,8,0,0"/>
+    <Page.Resources>
+        <!-- V2 Settings Card -->
+        <Style x:Key="SettingsCard" TargetType="Border">
+            <Setter Property="Background" Value="#0A0A0C"/>
+            <Setter Property="BorderBrush" Value="#1E1E22"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="24"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
+        </Style>
+
+        <!-- Section Title -->
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#F8FAFC"/>
+        </Style>
+
+        <!-- Setting Label -->
+        <Style x:Key="SettingLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Foreground" Value="#F8FAFC"/>
+        </Style>
+
+        <!-- Setting Description -->
+        <Style x:Key="SettingDesc" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
+        </Style>
+
+        <!-- Primary Button -->
+        <Style x:Key="PrimaryBtn" TargetType="Button">
+            <Setter Property="Background" Value="#FF6B00"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF8533"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary Button -->
+        <Style x:Key="SecondaryBtn" TargetType="Button">
+            <Setter Property="Background" Value="#15FFFFFF"/>
+            <Setter Property="Foreground" Value="#F8FAFC"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}"
+                                BorderBrush="#1E1E22" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#20FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Danger Button -->
+        <Style x:Key="DangerBtn" TargetType="Button">
+            <Setter Property="Background" Value="#15EF4444"/>
+            <Setter Property="Foreground" Value="#EF4444"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#25EF4444"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Toggle Switch On -->
+        <Style x:Key="ToggleOn" TargetType="Border">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="#FF6B00"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <!-- Toggle Switch Off -->
+        <Style x:Key="ToggleOff" TargetType="Border">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="#2A2A30"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <!-- Setting Row -->
+        <Style x:Key="SettingRow" TargetType="Grid">
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
+
+        <!-- Platform Row -->
+        <Style x:Key="PlatformRow" TargetType="Border">
+            <Setter Property="Background" Value="#08FFFFFF"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+    </Page.Resources>
+
+    <Grid>
+        <!-- Loading Overlay -->
+        <Border x:Name="SettingsLoadingPanel" Background="#0A0A0C" Visibility="Visible" Panel.ZIndex="100">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border Width="56" Height="56" CornerRadius="12" Background="#15FF6B00" Margin="0,0,0,16">
+                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="24"
+                               Foreground="#FF6B00" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="Loading settings..." Foreground="#64748B" FontSize="13"/>
             </StackPanel>
+        </Border>
 
-            <!-- General Settings -->
-            <Border Style="{StaticResource Card}">
-                <StackPanel>
-                    <TextBlock Text="⚙️ General" Style="{StaticResource HeadingText}" Margin="0,0,0,20"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="32,24">
 
-                    <!-- Auto-start -->
-                    <Grid Margin="0,0,0,16">
-                        <StackPanel>
-                            <TextBlock Text="Launch on Windows Startup" Style="{StaticResource SubheadingText}"/>
-                            <TextBlock Text="Automatically start OMNIA when you log in"
-                                     Style="{StaticResource SecondaryText}" Margin="0,4,0,0"/>
-                        </StackPanel>
-                        <ToggleButton x:Name="StartupToggle" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    IsChecked="False" Width="50" Height="28" Click="StartupToggle_Click"/>
-                    </Grid>
-
-                    <!-- Desktop Shortcut -->
-                    <Grid Margin="0,0,0,16">
-                        <StackPanel>
-                            <TextBlock Text="Desktop Shortcut" Style="{StaticResource SubheadingText}"/>
-                            <TextBlock Text="Quick access to OMNIA from your desktop"
-                                     Style="{StaticResource SecondaryText}" Margin="0,4,0,0"/>
-                        </StackPanel>
-                        <ToggleButton x:Name="DesktopShortcutToggle" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    IsChecked="False" Width="50" Height="28" Click="DesktopShortcutToggle_Click"/>
-                    </Grid>
-
-                    <!-- Minimize to tray -->
-                    <Grid Margin="0,0,0,16">
-                        <StackPanel>
-                            <TextBlock Text="Minimize to System Tray" Style="{StaticResource SubheadingText}"/>
-                            <TextBlock Text="Keep OMNIA running in background"
-                                     Style="{StaticResource SecondaryText}" Margin="0,4,0,0"/>
-                        </StackPanel>
-                        <ToggleButton HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    IsChecked="True" Width="50" Height="28"/>
-                    </Grid>
-
-                    <!-- Notifications -->
-                    <Grid>
-                        <StackPanel>
-                            <TextBlock Text="Enable Notifications" Style="{StaticResource SubheadingText}"/>
-                            <TextBlock Text="Get alerts for updates and recommendations"
-                                     Style="{StaticResource SecondaryText}" Margin="0,4,0,0"/>
-                        </StackPanel>
-                        <ToggleButton HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    IsChecked="True" Width="50" Height="28"/>
-                    </Grid>
+                <!-- Header -->
+                <StackPanel Margin="0,0,0,24">
+                    <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                    <TextBlock Text="Customize your OMNIA experience" FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
                 </StackPanel>
-            </Border>
 
-            <!-- Shortcuts & Integration -->
-            <Border Style="{StaticResource Card}">
-                <StackPanel>
-                    <TextBlock Text="🔗 Shortcuts &amp; Integration" Style="{StaticResource HeadingText}" Margin="0,0,0,20"/>
-
-                    <TextBlock Text="Create shortcuts to quickly access OMNIA from anywhere"
-                             Style="{StaticResource SecondaryText}" Margin="0,0,0,16"/>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                        <Button Content="Create Desktop Shortcut" Style="{StaticResource AccentButton}"
-                                Click="CreateShortcut_Click" Margin="0,0,12,0"/>
-                        <Button Content="Add to Start Menu" Style="{StaticResource ModernButton}"
-                                Click="CreateStartMenuShortcut_Click" Margin="0,0,12,0"/>
-                        <Button Content="Open App Folder" Style="{StaticResource ModernButton}"
-                                Click="OpenAppFolder_Click"/>
-                    </StackPanel>
-
-                    <Border Background="{StaticResource TertiaryBrush}" CornerRadius="8" Padding="12" Margin="0,8,0,0">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="💡" FontSize="16" Margin="0,0,8,0"/>
-                            <TextBlock Text="Tip: Enable 'Launch on Windows Startup' above to have OMNIA ready whenever you turn on your PC"
-                                     Style="{StaticResource SmallText}" Opacity="0.8" TextWrapping="Wrap"/>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </Border>
-
-            <!-- Appearance Settings -->
-            <Border Style="{StaticResource Card}">
-                <StackPanel>
-                    <TextBlock Text="🎨 Appearance" Style="{StaticResource HeadingText}" Margin="0,0,0,20"/>
-
-                    <!-- Theme -->
-                    <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="Theme" Style="{StaticResource SubheadingText}" Margin="0,0,0,8"/>
-                        <ComboBox Height="40" FontSize="14" Padding="12">
-                            <ComboBoxItem Content="Dark (Default)" IsSelected="True"/>
-                            <ComboBoxItem Content="Light"/>
-                            <ComboBoxItem Content="System"/>
-                        </ComboBox>
-                    </StackPanel>
-
-                    <!-- Accent Color -->
+                <!-- General Settings -->
+                <Border Style="{StaticResource SettingsCard}">
                     <StackPanel>
-                        <TextBlock Text="Accent Color" Style="{StaticResource SubheadingText}" Margin="0,0,0,12"/>
-                        <StackPanel Orientation="Horizontal">
-                            <Border Width="40" Height="40" Background="#6366F1" CornerRadius="20"
-                                  Margin="0,0,12,0" Cursor="Hand"
-                                  BorderBrush="White" BorderThickness="2"/>
-                            <Border Width="40" Height="40" Background="#8B5CF6" CornerRadius="20"
-                                  Margin="0,0,12,0" Cursor="Hand"/>
-                            <Border Width="40" Height="40" Background="#EC4899" CornerRadius="20"
-                                  Margin="0,0,12,0" Cursor="Hand"/>
-                            <Border Width="40" Height="40" Background="#10B981" CornerRadius="20"
-                                  Margin="0,0,12,0" Cursor="Hand"/>
-                            <Border Width="40" Height="40" Background="#F59E0B" CornerRadius="20"
-                                  Margin="0,0,12,0" Cursor="Hand"/>
-                            <Border Width="40" Height="40" Background="#EF4444" CornerRadius="20"
-                                  Cursor="Hand"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#15FF6B00" Margin="0,0,10,0">
+                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#FF6B00" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="General" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
                         </StackPanel>
+
+                        <Grid Style="{StaticResource SettingRow}">
+                            <StackPanel>
+                                <TextBlock Text="Launch on Windows Startup" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock Text="Automatically start OMNIA when you log in" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Border Style="{StaticResource ToggleOff}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Border x:Name="StartupThumb" Width="18" Height="18" CornerRadius="9" Background="White" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                            </Border>
+                        </Grid>
+
+                        <Grid Style="{StaticResource SettingRow}">
+                            <StackPanel>
+                                <TextBlock Text="Minimize to System Tray" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock Text="Keep OMNIA running in background" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Border Style="{StaticResource ToggleOn}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Border Width="18" Height="18" CornerRadius="9" Background="White" HorizontalAlignment="Right" Margin="0,0,3,0"/>
+                            </Border>
+                        </Grid>
+
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Enable Notifications" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock Text="Get alerts for updates and recommendations" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Border Style="{StaticResource ToggleOn}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Border Width="18" Height="18" CornerRadius="9" Background="White" HorizontalAlignment="Right" Margin="0,0,3,0"/>
+                            </Border>
+                        </Grid>
                     </StackPanel>
-                </StackPanel>
-            </Border>
+                </Border>
 
-            <!-- Window Settings -->
-            <Border Style="{StaticResource Card}">
-                <StackPanel>
-                    <TextBlock Text="🪟 Window" Style="{StaticResource HeadingText}" Margin="0,0,0,20"/>
-
-                    <!-- Remember Position -->
-                    <Grid Margin="0,0,0,16">
-                        <StackPanel>
-                            <TextBlock Text="Remember Window Position" Style="{StaticResource SubheadingText}"/>
-                            <TextBlock Text="Restore window size and position on startup"
-                                     Style="{StaticResource SecondaryText}" Margin="0,4,0,0"/>
-                        </StackPanel>
-                        <ToggleButton x:Name="RememberPositionToggle" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    IsChecked="True" Width="50" Height="28"/>
-                    </Grid>
-
-                    <!-- Window Size Presets -->
-                    <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="Window Size" Style="{StaticResource SubheadingText}" Margin="0,0,0,8"/>
-                        <ComboBox x:Name="WindowSizeCombo" Height="40" FontSize="14" Padding="12"
-                                  SelectionChanged="WindowSizeCombo_SelectionChanged">
-                            <ComboBoxItem Content="Small (1024 x 768)" Tag="1024x768"/>
-                            <ComboBoxItem Content="Medium (1280 x 800)" Tag="1280x800"/>
-                            <ComboBoxItem Content="Large (1600 x 900)" Tag="1600x900" IsSelected="True"/>
-                            <ComboBoxItem Content="Extra Large (1920 x 1080)" Tag="1920x1080"/>
-                            <ComboBoxItem Content="Custom" Tag="custom"/>
-                        </ComboBox>
-                    </StackPanel>
-
-                    <!-- Current Size Display -->
-                    <Grid Margin="0,0,0,16">
-                        <StackPanel>
-                            <TextBlock Text="Current Size" Style="{StaticResource SubheadingText}"/>
-                            <TextBlock x:Name="CurrentSizeText" Text="1600 x 900"
-                                     Style="{StaticResource SecondaryText}" Margin="0,4,0,0"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- Action Buttons -->
-                    <StackPanel Orientation="Horizontal">
-                        <Button Content="Reset to Default" Style="{StaticResource ModernButton}"
-                                Click="ResetWindowSize_Click" Margin="0,0,12,0"/>
-                        <Button Content="Center Window" Style="{StaticResource ModernButton}"
-                                Click="CenterWindow_Click"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
-            <!-- Performance Settings -->
-            <Border Style="{StaticResource Card}">
-                <StackPanel>
-                    <TextBlock Text="⚡ Performance" Style="{StaticResource HeadingText}" Margin="0,0,0,20"/>
-
-                    <!-- Hardware Monitoring -->
-                    <Grid Margin="0,0,0,16">
-                        <StackPanel>
-                            <TextBlock Text="Hardware Monitoring" Style="{StaticResource SubheadingText}"/>
-                            <TextBlock Text="Real-time system monitoring (may use more resources)"
-                                     Style="{StaticResource SecondaryText}" Margin="0,4,0,0"/>
-                        </StackPanel>
-                        <ToggleButton HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    IsChecked="True" Width="50" Height="28"/>
-                    </Grid>
-
-                    <!-- Auto-Optimize -->
-                    <Grid Margin="0,0,0,16">
-                        <StackPanel>
-                            <TextBlock Text="Auto-Optimize Games" Style="{StaticResource SubheadingText}"/>
-                            <TextBlock Text="Automatically configure graphics settings"
-                                     Style="{StaticResource SecondaryText}" Margin="0,4,0,0"/>
-                        </StackPanel>
-                        <ToggleButton HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    IsChecked="False" Width="50" Height="28"/>
-                    </Grid>
-
-                    <!-- Update Frequency -->
+                <!-- Shortcuts -->
+                <Border Style="{StaticResource SettingsCard}">
                     <StackPanel>
-                        <TextBlock Text="Monitoring Update Frequency" Style="{StaticResource SubheadingText}" Margin="0,0,0,8"/>
-                        <ComboBox Height="40" FontSize="14" Padding="12">
-                            <ComboBoxItem Content="High (1 second)" IsSelected="True"/>
-                            <ComboBoxItem Content="Medium (2 seconds)"/>
-                            <ComboBoxItem Content="Low (5 seconds)"/>
-                        </ComboBox>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#158B5CF6" Margin="0,0,10,0">
+                                <TextBlock Text="&#xE71B;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#8B5CF6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Shortcuts" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Create shortcuts to quickly access OMNIA" Foreground="#64748B" FontSize="12" Margin="0,0,0,14"/>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Create Desktop Shortcut" Style="{StaticResource PrimaryBtn}"
+                                    Click="CreateShortcut_Click" Margin="0,0,10,0"/>
+                            <Button Content="Add to Start Menu" Style="{StaticResource SecondaryBtn}"
+                                    Click="CreateStartMenuShortcut_Click" Margin="0,0,10,0"/>
+                            <Button Content="Open App Folder" Style="{StaticResource SecondaryBtn}"
+                                    Click="OpenAppFolder_Click"/>
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
-            </Border>
+                </Border>
 
-            <!-- Game Library Settings -->
-            <Border Style="{StaticResource Card}">
-                <StackPanel>
-                    <TextBlock Text="🎮 Game Library" Style="{StaticResource HeadingText}" Margin="0,0,0,20"/>
+                <!-- Appearance -->
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#15EC4899" Margin="0,0,10,0">
+                                <TextBlock Text="&#xE790;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#EC4899" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                        </StackPanel>
 
-                    <!-- Platform Integration -->
-                    <TextBlock Text="Platform Integration" Style="{StaticResource SubheadingText}" Margin="0,0,0,12"/>
+                        <StackPanel Margin="0,0,0,18">
+                            <TextBlock Text="Theme" Style="{StaticResource SettingLabel}" Margin="0,0,0,8"/>
+                            <ComboBox Height="40" FontSize="12" Padding="12,8" Background="#08FFFFFF"
+                                      Foreground="#F8FAFC" BorderBrush="#1E1E22" BorderThickness="1">
+                                <ComboBoxItem Content="Dark (Default)" IsSelected="True"/>
+                                <ComboBoxItem Content="Light"/>
+                                <ComboBoxItem Content="System"/>
+                            </ComboBox>
+                        </StackPanel>
 
-                    <Grid Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Accent Color" Style="{StaticResource SettingLabel}" Margin="0,0,0,10"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="36" Height="36" CornerRadius="8" Margin="0,0,10,0" Cursor="Hand"
+                                        BorderThickness="2" BorderBrush="White" Background="#FF6B00"/>
+                                <Border Width="36" Height="36" Background="#8B5CF6" CornerRadius="8" Margin="0,0,10,0" Cursor="Hand"/>
+                                <Border Width="36" Height="36" Background="#EC4899" CornerRadius="8" Margin="0,0,10,0" Cursor="Hand"/>
+                                <Border Width="36" Height="36" Background="#22C55E" CornerRadius="8" Margin="0,0,10,0" Cursor="Hand"/>
+                                <Border Width="36" Height="36" Background="#3B82F6" CornerRadius="8" Margin="0,0,10,0" Cursor="Hand"/>
+                                <Border Width="36" Height="36" Background="#EF4444" CornerRadius="8" Cursor="Hand"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Window -->
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#153B82F6" Margin="0,0,10,0">
+                                <TextBlock Text="&#xE737;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#3B82F6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Window" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <Grid Style="{StaticResource SettingRow}">
+                            <StackPanel>
+                                <TextBlock Text="Remember Window Position" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock Text="Restore window size and position on startup" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Border Style="{StaticResource ToggleOn}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Border Width="18" Height="18" CornerRadius="9" Background="White" HorizontalAlignment="Right" Margin="0,0,3,0"/>
+                            </Border>
+                        </Grid>
+
+                        <StackPanel Margin="0,0,0,14">
+                            <TextBlock Text="Window Size" Style="{StaticResource SettingLabel}" Margin="0,0,0,8"/>
+                            <ComboBox x:Name="WindowSizeCombo" Height="40" FontSize="12" Padding="12,8"
+                                      Background="#08FFFFFF" Foreground="#F8FAFC" BorderBrush="#1E1E22"
+                                      SelectionChanged="WindowSizeCombo_SelectionChanged">
+                                <ComboBoxItem Content="Small (1024 x 768)" Tag="1024x768"/>
+                                <ComboBoxItem Content="Medium (1280 x 800)" Tag="1280x800"/>
+                                <ComboBoxItem Content="Large (1600 x 900)" Tag="1600x900" IsSelected="True"/>
+                                <ComboBoxItem Content="Extra Large (1920 x 1080)" Tag="1920x1080"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <Grid Style="{StaticResource SettingRow}">
+                            <StackPanel>
+                                <TextBlock Text="Current Size" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock x:Name="CurrentSizeText" Text="1600 x 900" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                        </Grid>
+
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Steam" Style="{StaticResource BodyText}" VerticalAlignment="Center"/>
+                            <Button Content="Reset to Default" Style="{StaticResource SecondaryBtn}"
+                                    Click="ResetWindowSize_Click" Margin="0,0,10,0"/>
+                            <Button Content="Center Window" Style="{StaticResource SecondaryBtn}"
+                                    Click="CenterWindow_Click"/>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <TextBlock Text="Connected" Style="{StaticResource SmallText}"
-                                     Foreground="{StaticResource SuccessBrush}"
-                                     VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <ToggleButton IsChecked="True" Width="50" Height="28"/>
-                        </StackPanel>
-                    </Grid>
+                    </StackPanel>
+                </Border>
 
-                    <Grid Margin="0,0,0,12">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Epic Games" Style="{StaticResource BodyText}" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <TextBlock Text="Connected" Style="{StaticResource SmallText}"
-                                     Foreground="{StaticResource SuccessBrush}"
-                                     VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <ToggleButton IsChecked="True" Width="50" Height="28"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid Margin="0,0,0,12">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="GOG Galaxy" Style="{StaticResource BodyText}" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <TextBlock Text="Not Connected" Style="{StaticResource SmallText}"
-                                     Foreground="{StaticResource TextMutedBrush}"
-                                     VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <ToggleButton IsChecked="False" Width="50" Height="28"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Xbox Game Pass" Style="{StaticResource BodyText}" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <TextBlock Text="Not Connected" Style="{StaticResource SmallText}"
-                                     Foreground="{StaticResource TextMutedBrush}"
-                                     VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <ToggleButton IsChecked="False" Width="50" Height="28"/>
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-            </Border>
-
-            <!-- About Section -->
-            <Border Style="{StaticResource Card}">
-                <StackPanel>
-                    <TextBlock Text="ℹ️ About" Style="{StaticResource HeadingText}" Margin="0,0,0,20"/>
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="Version" Style="{StaticResource SecondaryText}"/>
-                            <TextBlock Text="1.0.0" Style="{StaticResource SubheadingText}" Margin="0,4,0,16"/>
-
-                            <TextBlock Text="Build Date" Style="{StaticResource SecondaryText}"/>
-                            <TextBlock Text="November 24, 2025" Style="{StaticResource SubheadingText}" Margin="0,4,0,0"/>
+                <!-- Performance -->
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#1522C55E" Margin="0,0,10,0">
+                                <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#22C55E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Performance" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
                         </StackPanel>
 
-                        <StackPanel Grid.Column="1">
-                            <Button Content="Check for Updates" Style="{StaticResource AccentButton}"
-                                  HorizontalAlignment="Left" Margin="0,0,0,12"/>
-                            <Button Content="View Changelog" Style="{StaticResource ModernButton}"
-                                  HorizontalAlignment="Left"/>
+                        <Grid Style="{StaticResource SettingRow}">
+                            <StackPanel>
+                                <TextBlock Text="Hardware Monitoring" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock Text="Real-time system monitoring (may use more resources)" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Border Style="{StaticResource ToggleOn}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Border Width="18" Height="18" CornerRadius="9" Background="White" HorizontalAlignment="Right" Margin="0,0,3,0"/>
+                            </Border>
+                        </Grid>
+
+                        <Grid Style="{StaticResource SettingRow}">
+                            <StackPanel>
+                                <TextBlock Text="Auto-Optimize Games" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock Text="Automatically configure graphics settings" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Border Style="{StaticResource ToggleOff}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Border Width="18" Height="18" CornerRadius="9" Background="White" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                            </Border>
+                        </Grid>
+
+                        <StackPanel>
+                            <TextBlock Text="Monitoring Update Frequency" Style="{StaticResource SettingLabel}" Margin="0,0,0,8"/>
+                            <ComboBox Height="40" FontSize="12" Padding="12,8" Background="#08FFFFFF"
+                                      Foreground="#F8FAFC" BorderBrush="#1E1E22">
+                                <ComboBoxItem Content="High (1 second)" IsSelected="True"/>
+                                <ComboBoxItem Content="Medium (2 seconds)"/>
+                                <ComboBoxItem Content="Low (5 seconds)"/>
+                            </ComboBox>
                         </StackPanel>
-                    </Grid>
-                </StackPanel>
-            </Border>
-        </StackPanel>
-    </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <!-- Game Library -->
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#15FF6B00" Margin="0,0,10,0">
+                                <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#FF6B00" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Game Library" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Platform Integration" Style="{StaticResource SettingLabel}" Margin="0,0,0,12"/>
+
+                        <Border Style="{StaticResource PlatformRow}">
+                            <Grid>
+                                <TextBlock Text="Steam" Foreground="#F8FAFC" FontWeight="Medium" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Border Background="#1522C55E" CornerRadius="4" Padding="8,4" Margin="0,0,10,0">
+                                        <TextBlock Text="Connected" Foreground="#22C55E" FontSize="10" FontWeight="SemiBold"/>
+                                    </Border>
+                                    <Border Style="{StaticResource ToggleOn}">
+                                        <Border Width="18" Height="18" CornerRadius="9" Background="White" HorizontalAlignment="Right" Margin="0,0,3,0"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource PlatformRow}">
+                            <Grid>
+                                <TextBlock Text="Epic Games" Foreground="#F8FAFC" FontWeight="Medium" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Border Background="#1522C55E" CornerRadius="4" Padding="8,4" Margin="0,0,10,0">
+                                        <TextBlock Text="Connected" Foreground="#22C55E" FontSize="10" FontWeight="SemiBold"/>
+                                    </Border>
+                                    <Border Style="{StaticResource ToggleOn}">
+                                        <Border Width="18" Height="18" CornerRadius="9" Background="White" HorizontalAlignment="Right" Margin="0,0,3,0"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource PlatformRow}">
+                            <Grid>
+                                <TextBlock Text="GOG Galaxy" Foreground="#F8FAFC" FontWeight="Medium" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Border Background="#10FFFFFF" CornerRadius="4" Padding="8,4" Margin="0,0,10,0">
+                                        <TextBlock Text="Not Connected" Foreground="#64748B" FontSize="10"/>
+                                    </Border>
+                                    <Border Style="{StaticResource ToggleOff}">
+                                        <Border Width="18" Height="18" CornerRadius="9" Background="White" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource PlatformRow}" Margin="0">
+                            <Grid>
+                                <TextBlock Text="Xbox Game Pass" Foreground="#F8FAFC" FontWeight="Medium" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Border Background="#10FFFFFF" CornerRadius="4" Padding="8,4" Margin="0,0,10,0">
+                                        <TextBlock Text="Not Connected" Foreground="#64748B" FontSize="10"/>
+                                    </Border>
+                                    <Border Style="{StaticResource ToggleOff}">
+                                        <Border Width="18" Height="18" CornerRadius="9" Background="White" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Privacy -->
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#158B5CF6" Margin="0,0,10,0">
+                                <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#8B5CF6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Privacy" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,0,14">
+                            <TextBlock Text="Profile Visibility" Style="{StaticResource SettingLabel}" Margin="0,0,0,8"/>
+                            <ComboBox x:Name="VisibilityCombo" Height="40" FontSize="12" Padding="12,8"
+                                      Background="#08FFFFFF" Foreground="#F8FAFC" BorderBrush="#1E1E22"
+                                      SelectionChanged="VisibilityCombo_Changed">
+                                <ComboBoxItem Content="Public - Anyone can see your profile" IsSelected="True"/>
+                                <ComboBoxItem Content="Friends Only - Only friends can see"/>
+                                <ComboBoxItem Content="Private - Only you can see"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <Grid Style="{StaticResource SettingRow}">
+                            <StackPanel>
+                                <TextBlock Text="Show Online Status" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock Text="Let others see when you're online" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Border Style="{StaticResource ToggleOn}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Border Width="18" Height="18" CornerRadius="9" Background="White" HorizontalAlignment="Right" Margin="0,0,3,0"/>
+                            </Border>
+                        </Grid>
+
+                        <Grid Style="{StaticResource SettingRow}">
+                            <StackPanel>
+                                <TextBlock Text="Show Game Activity" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock Text="Display what games you're playing" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Border Style="{StaticResource ToggleOn}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Border Width="18" Height="18" CornerRadius="9" Background="White" HorizontalAlignment="Right" Margin="0,0,3,0"/>
+                            </Border>
+                        </Grid>
+
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Share Game Stats" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock Text="Allow others to see your game statistics" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Border Style="{StaticResource ToggleOff}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Border Width="18" Height="18" CornerRadius="9" Background="White" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Security -->
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#1522C55E" Margin="0,0,10,0">
+                                <TextBlock Text="&#xE8FD;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#22C55E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Security" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <Button Content="Change Password" Style="{StaticResource SecondaryBtn}"
+                                   Margin="0,0,10,0" Click="ChangePassword_Click"/>
+                            <Button Content="Change Email" Style="{StaticResource SecondaryBtn}"
+                                   Click="ChangeEmail_Click"/>
+                        </StackPanel>
+
+                        <Grid Style="{StaticResource SettingRow}">
+                            <StackPanel>
+                                <TextBlock Text="Two-Factor Authentication" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock x:Name="TwoFactorStatus" Text="Not enabled" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Button Content="Setup 2FA" Style="{StaticResource PrimaryBtn}"
+                                   HorizontalAlignment="Right" Click="Setup2FA_Click"/>
+                        </Grid>
+
+                        <Border Height="1" Background="#1E1E22" Margin="0,4,0,14"/>
+
+                        <Grid Style="{StaticResource SettingRow}">
+                            <StackPanel>
+                                <TextBlock Text="Active Sessions" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock x:Name="SessionCountText" Text="1 device logged in" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Button Content="Manage" Style="{StaticResource SecondaryBtn}"
+                                   HorizontalAlignment="Right" Click="ManageSessions_Click"/>
+                        </Grid>
+
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Login History" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock Text="View recent login activity" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Button Content="View" Style="{StaticResource SecondaryBtn}"
+                                   HorizontalAlignment="Right" Click="ViewLoginHistory_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Danger Zone -->
+                <Border Background="#10EF4444" BorderBrush="#20EF4444" BorderThickness="1"
+                        CornerRadius="12" Padding="24" Margin="0,0,0,16">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#20EF4444" Margin="0,0,10,0">
+                                <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#EF4444" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Danger Zone" Foreground="#EF4444" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <TextBlock Text="These actions are irreversible. Please proceed with caution."
+                                 Foreground="#64748B" FontSize="12" Margin="0,0,0,16"/>
+
+                        <Grid Style="{StaticResource SettingRow}">
+                            <StackPanel>
+                                <TextBlock Text="Export Your Data" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock Text="Download a copy of all your data" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Button Content="Export" Style="{StaticResource SecondaryBtn}"
+                                   HorizontalAlignment="Right" Click="ExportData_Click"/>
+                        </Grid>
+
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Delete Account" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock Text="Permanently delete your account and all data" Style="{StaticResource SettingDesc}"/>
+                            </StackPanel>
+                            <Button Content="Delete Account" Style="{StaticResource DangerBtn}"
+                                   HorizontalAlignment="Right" Click="DeleteAccount_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- About -->
+                <Border Style="{StaticResource SettingsCard}" Margin="0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#15FF6B00" Margin="0,0,10,0">
+                                <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="#FF6B00" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="About" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Version" Foreground="#64748B" FontSize="11"/>
+                                <TextBlock Text="1.0.0" Foreground="#F8FAFC" FontSize="15" FontWeight="SemiBold" Margin="0,3,0,16"/>
+
+                                <TextBlock Text="Build Date" Foreground="#64748B" FontSize="11"/>
+                                <TextBlock Text="December 3, 2025" Foreground="#F8FAFC" FontSize="15" FontWeight="SemiBold" Margin="0,3,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1">
+                                <Button Content="Check for Updates" Style="{StaticResource PrimaryBtn}"
+                                      HorizontalAlignment="Left" Margin="0,0,0,10"/>
+                                <Button Content="View Changelog" Style="{StaticResource SecondaryBtn}"
+                                      HorizontalAlignment="Left"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </Page>

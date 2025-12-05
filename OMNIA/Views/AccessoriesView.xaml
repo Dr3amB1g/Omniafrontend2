@@ -7,296 +7,458 @@
     <Page.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <utils:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
+        <utils:InverseBoolConverter x:Key="InverseBoolConverter"/>
         <utils:CountToVisibilityConverter x:Key="CountToVisibilityConverter"/>
+        <utils:StringToImageSourceConverter x:Key="StringToImageSourceConverter"/>
+        <utils:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVisibilityConverter"/>
+        <utils:StringEmptyToVisibilityConverter x:Key="StringEmptyToVisibilityConverter"/>
+        <utils:ZeroToVisibilityConverter x:Key="ZeroToVisibilityConverter"/>
+        <utils:BoolToColorConverter x:Key="BoolToColorConverter"/>
 
-        <!-- Accessory Item Template -->
-        <DataTemplate x:Key="AccessoryItemTemplate">
-            <Border Style="{StaticResource InteractiveCard}" Padding="16" Margin="0,0,0,12">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+        <!-- V2 Styles -->
 
-                    <TextBlock Grid.Column="0" Text="{Binding Icon}" FontSize="32" Margin="0,0,16,0" VerticalAlignment="Center"/>
+        <!-- Category Chip (No Scale Animation) -->
+        <Style x:Key="CategoryChip" TargetType="RadioButton">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="ChipBd" Background="#0A0A0C" CornerRadius="8" Padding="12,8" Cursor="Hand"
+                                BorderThickness="1" BorderBrush="#1E1E22">
+                            <TextBlock x:Name="ChipText" Text="{TemplateBinding Content}" FontSize="12" Foreground="#94A3B8"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="ChipBd" Property="Background" Value="#15FF6B00"/>
+                                <Setter TargetName="ChipBd" Property="BorderBrush" Value="#FF6B00"/>
+                                <Setter TargetName="ChipText" Property="Foreground" Value="#FF6B00"/>
+                                <Setter TargetName="ChipText" Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ChipBd" Property="Background" Value="#10FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding Manufacturer}" Style="{StaticResource SmallText}" Opacity="0.7"/>
-                        <TextBlock Text="{Binding ConnectionType}" Style="{StaticResource SmallText}" Foreground="{StaticResource AccentBrush}" Margin="0,4,0,0"/>
-                    </StackPanel>
+        <!-- Accessory Card (No Scale Animation) -->
+        <Style x:Key="AccessoryCard" TargetType="Border">
+            <Setter Property="Background" Value="#0A0A0C"/>
+            <Setter Property="BorderBrush" Value="#1E1E22"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#0D0D0F"/>
+                    <Setter Property="BorderBrush">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#40FF6B00" Offset="0"/>
+                                <GradientStop Color="#408B5CF6" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
 
-                    <Border Grid.Column="2" Background="#4CAF50" CornerRadius="6" Padding="12,4" VerticalAlignment="Center">
-                        <TextBlock Text="Connected" Style="{StaticResource SmallText}" Foreground="White" FontWeight="SemiBold"/>
-                    </Border>
-                </Grid>
-            </Border>
-        </DataTemplate>
+        <!-- Stat Card -->
+        <Style x:Key="StatCard" TargetType="Border">
+            <Setter Property="Background" Value="#0A0A0C"/>
+            <Setter Property="BorderBrush" Value="#1E1E22"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+
+        <!-- Feature Badge -->
+        <Style x:Key="FeatureBadge" TargetType="Border">
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
     </Page.Resources>
 
-    <Grid Margin="0,20,0,0">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/> <!-- Header -->
-            <RowDefinition Height="*"/>    <!-- Content -->
-        </Grid.RowDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="24,16,24,32">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-        <!-- Header Section -->
-        <Grid Grid.Row="0" Margin="0,0,0,24">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+            <!-- ============================================== -->
+            <!-- ROW 0: HEADER + SCAN BUTTON                    -->
+            <!-- ============================================== -->
+            <Grid Grid.Row="0" Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0">
-                <TextBlock Text="PC Accessories" Style="{StaticResource TitleText}"/>
-                <TextBlock Text="{Binding StatusText}" Style="{StaticResource SecondaryText}" Margin="0,8,0,0"/>
-            </StackPanel>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Accessories" FontSize="24" FontWeight="Bold" Foreground="#F8FAFC"/>
+                    <TextBlock Text="{Binding StatusText, FallbackValue='Detecting devices...'}"
+                               FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
+                </StackPanel>
 
-            <!-- Stats Cards -->
-            <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <Border Background="{StaticResource SecondaryBrush}" CornerRadius="12" Padding="20,12" Margin="0,0,12,0">
-                    <StackPanel>
-                        <TextBlock Text="{Binding TotalAccessories}" Style="{StaticResource HeadingText}" FontSize="32" Foreground="{StaticResource AccentBrush}"/>
-                        <TextBlock Text="Total Accessories" Style="{StaticResource SmallText}" Opacity="0.7"/>
+                <Button Grid.Column="1" Click="RefreshButton_Click"
+                        IsEnabled="{Binding IsRefreshing, Converter={StaticResource InverseBoolConverter}}"
+                        Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="ScanBtn" CornerRadius="10" Padding="16,10">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#FF6B00" Offset="0"/>
+                                        <GradientStop Color="#8B5CF6" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                               Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Scan Devices" FontSize="12" FontWeight="SemiBold" Foreground="White"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="ScanBtn" Property="Opacity" Value="0.9"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="ScanBtn" Property="Opacity" Value="0.5"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+
+            <!-- ============================================== -->
+            <!-- ROW 1: QUICK STATS                             -->
+            <!-- ============================================== -->
+            <Grid Grid.Row="1" Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Total Devices -->
+                <Border Grid.Column="0" Style="{StaticResource StatCard}" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#15FF6B00" Offset="0"/>
+                                    <GradientStop Color="#158B5CF6" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <TextBlock Text="&#xE964;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                       Foreground="#FF6B00" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding TotalAccessories}" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
+                            <TextBlock Text="Total Devices" FontSize="11" Foreground="#64748B"/>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 
-                <Border Background="{StaticResource SecondaryBrush}" CornerRadius="12" Padding="20,12">
-                    <StackPanel>
-                        <TextBlock Text="{Binding ConnectedCount}" Style="{StaticResource HeadingText}" FontSize="32" Foreground="#4CAF50"/>
-                        <TextBlock Text="Connected" Style="{StaticResource SmallText}" Opacity="0.7"/>
+                <!-- Connected -->
+                <Border Grid.Column="1" Style="{StaticResource StatCard}" Margin="4,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="40" Height="40" CornerRadius="10" Background="#1522C55E" Margin="0,0,12,0">
+                            <Ellipse Width="14" Height="14" Fill="#22C55E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ConnectedCount}" FontSize="22" FontWeight="Bold" Foreground="#22C55E"/>
+                            <TextBlock Text="Connected" FontSize="11" Foreground="#64748B"/>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
+
+                <!-- With Software -->
+                <Border Grid.Column="2" Style="{StaticResource StatCard}" Margin="8,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="40" Height="40" CornerRadius="10" Background="#158B5CF6" Margin="0,0,12,0">
+                            <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                       Foreground="#8B5CF6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding WithSoftwareCount}" FontSize="22" FontWeight="Bold" Foreground="#8B5CF6"/>
+                            <TextBlock Text="With Software" FontSize="11" Foreground="#64748B"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ============================================== -->
+            <!-- ROW 2: SEARCH + CATEGORY CHIPS                 -->
+            <!-- ============================================== -->
+            <StackPanel Grid.Row="2" Margin="0,0,0,20">
+                <!-- Search Bar -->
+                <Border Background="#0A0A0C" BorderBrush="#1E1E22" BorderThickness="1"
+                        CornerRadius="10" Padding="12,0" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                   Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,10,0"/>
+
+                        <TextBox Grid.Column="1" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource ModernTextBox}" Background="Transparent" BorderThickness="0"
+                                 Padding="0,12" FontSize="13" Foreground="#F8FAFC" VerticalAlignment="Center"/>
+
+                        <Button Grid.Column="2" Click="ClearSearch_Click" Cursor="Hand"
+                                Visibility="{Binding SearchText, Converter={StaticResource StringNotEmptyToVisibilityConverter}}"
+                                Background="Transparent" BorderThickness="0" Padding="8">
+                            <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#64748B"/>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Category Chips -->
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="All" GroupName="Categories" Style="{StaticResource CategoryChip}"
+                                     IsChecked="True" Click="CategoryTab_Click" Margin="0,0,8,0"/>
+                        <RadioButton Content="Mice" GroupName="Categories" Style="{StaticResource CategoryChip}"
+                                     Click="CategoryTab_Click" Margin="0,0,8,0"
+                                     Visibility="{Binding MiceCount, Converter={StaticResource CountToVisibilityConverter}}"/>
+                        <RadioButton Content="Keyboards" GroupName="Categories" Style="{StaticResource CategoryChip}"
+                                     Click="CategoryTab_Click" Margin="0,0,8,0"
+                                     Visibility="{Binding KeyboardsCount, Converter={StaticResource CountToVisibilityConverter}}"/>
+                        <RadioButton Content="Headsets" GroupName="Categories" Style="{StaticResource CategoryChip}"
+                                     Click="CategoryTab_Click" Margin="0,0,8,0"
+                                     Visibility="{Binding HeadsetsCount, Converter={StaticResource CountToVisibilityConverter}}"/>
+                        <RadioButton Content="Speakers" GroupName="Categories" Style="{StaticResource CategoryChip}"
+                                     Click="CategoryTab_Click" Margin="0,0,8,0"
+                                     Visibility="{Binding SpeakersCount, Converter={StaticResource CountToVisibilityConverter}}"/>
+                        <RadioButton Content="Microphones" GroupName="Categories" Style="{StaticResource CategoryChip}"
+                                     Click="CategoryTab_Click" Margin="0,0,8,0"
+                                     Visibility="{Binding MicrophonesCount, Converter={StaticResource CountToVisibilityConverter}}"/>
+                        <RadioButton Content="Webcams" GroupName="Categories" Style="{StaticResource CategoryChip}"
+                                     Click="CategoryTab_Click" Margin="0,0,8,0"
+                                     Visibility="{Binding WebcamsCount, Converter={StaticResource CountToVisibilityConverter}}"/>
+                        <RadioButton Content="Controllers" GroupName="Categories" Style="{StaticResource CategoryChip}"
+                                     Click="CategoryTab_Click" Margin="0,0,8,0"
+                                     Visibility="{Binding ControllersCount, Converter={StaticResource CountToVisibilityConverter}}"/>
+                        <RadioButton Content="Monitors" GroupName="Categories" Style="{StaticResource CategoryChip}"
+                                     Click="CategoryTab_Click" Margin="0,0,8,0"
+                                     Visibility="{Binding MonitorsCount, Converter={StaticResource CountToVisibilityConverter}}"/>
+                        <RadioButton Content="Other" GroupName="Categories" Style="{StaticResource CategoryChip}"
+                                     Click="CategoryTab_Click"
+                                     Visibility="{Binding OtherCount, Converter={StaticResource CountToVisibilityConverter}}"/>
+                    </StackPanel>
+                </ScrollViewer>
             </StackPanel>
+
+            <!-- ============================================== -->
+            <!-- ROW 3: ACCESSORIES GRID                        -->
+            <!-- ============================================== -->
+            <Grid Grid.Row="3">
+                <!-- Loading State -->
+                <StackPanel Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}"
+                            VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <Border Width="56" Height="56" CornerRadius="28" Margin="0,0,0,16" HorizontalAlignment="Center"
+                            Background="#15FF6B00">
+                        <TextBlock Text="&#xE964;" FontFamily="Segoe MDL2 Assets" FontSize="24"
+                                   Foreground="#FF6B00" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="Detecting accessories..." FontSize="14" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Empty State -->
+                <Border Visibility="{Binding TotalAccessories, Converter={StaticResource ZeroToVisibilityConverter}}"
+                        Background="#0A0A0C" BorderBrush="#1E1E22" BorderThickness="1" CornerRadius="12" Padding="40"
+                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <StackPanel HorizontalAlignment="Center">
+                        <Border Width="64" Height="64" CornerRadius="32" Margin="0,0,0,16" HorizontalAlignment="Center"
+                                Background="#15FFFFFF">
+                            <TextBlock Text="&#xE964;" FontFamily="Segoe MDL2 Assets" FontSize="28"
+                                       Foreground="#64748B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="No Accessories Detected" FontSize="16" FontWeight="SemiBold" Foreground="#F8FAFC"
+                                   HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                        <TextBlock Text="Connect gaming peripherals to see them here" FontSize="12" Foreground="#64748B"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Accessories Grid -->
+                <ItemsControl ItemsSource="{Binding FilteredAccessories}"
+                              Visibility="{Binding TotalAccessories, Converter={StaticResource CountToVisibilityConverter}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource AccessoryCard}" Width="280" Margin="0,0,12,12" Padding="16">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Header: Logo + Name + Status -->
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Brand Logo -->
+                                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10" Margin="0,0,12,0"
+                                                Background="#10FFFFFF">
+                                            <Grid>
+                                                <Image Source="{Binding BrandLogoUri, Converter={StaticResource StringToImageSourceConverter}}"
+                                                       Width="28" Height="28" Stretch="Uniform"
+                                                       Visibility="{Binding BrandLogoUri, Converter={StaticResource StringNotEmptyToVisibilityConverter}}"/>
+                                                <TextBlock Text="{Binding Icon}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           Visibility="{Binding BrandLogoUri, Converter={StaticResource StringEmptyToVisibilityConverter}}"/>
+                                            </Grid>
+                                        </Border>
+
+                                        <!-- Name + Manufacturer -->
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                                                       Foreground="#F8FAFC" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Manufacturer}" FontSize="11" Foreground="#64748B" Margin="0,2,0,0"/>
+                                        </StackPanel>
+
+                                        <!-- Status LED -->
+                                        <Ellipse Grid.Column="2" Width="10" Height="10" VerticalAlignment="Top"
+                                                 Fill="{Binding IsConnected, Converter={StaticResource BoolToColorConverter}, ConverterParameter='#22C55E|#3A3A44'}"/>
+                                    </Grid>
+
+                                    <!-- Feature Badges -->
+                                    <WrapPanel Grid.Row="1" Margin="0,12,0,0">
+                                        <Border Style="{StaticResource FeatureBadge}" Background="#15FF6B00"
+                                                Visibility="{Binding HasRgb, Converter={StaticResource BoolToVisibilityConverter}}">
+                                            <TextBlock Text="RGB" FontSize="10" FontWeight="SemiBold" Foreground="#FF6B00"/>
+                                        </Border>
+                                        <Border Style="{StaticResource FeatureBadge}" Background="#158B5CF6"
+                                                Visibility="{Binding IsWireless, Converter={StaticResource BoolToVisibilityConverter}}">
+                                            <TextBlock Text="Wireless" FontSize="10" FontWeight="SemiBold" Foreground="#8B5CF6"/>
+                                        </Border>
+                                        <Border Style="{StaticResource FeatureBadge}" Background="#15F59E0B"
+                                                Visibility="{Binding HasBattery, Converter={StaticResource BoolToVisibilityConverter}}">
+                                            <TextBlock Text="Battery" FontSize="10" FontWeight="SemiBold" Foreground="#F59E0B"/>
+                                        </Border>
+                                    </WrapPanel>
+
+                                    <!-- Software Section -->
+                                    <Border Grid.Row="2" Background="#08FFFFFF" CornerRadius="8" Padding="12,10" Margin="0,12,0,0"
+                                            Visibility="{Binding SoftwareName, Converter={StaticResource StringNotEmptyToVisibilityConverter}}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                <TextBlock Text="Companion App" FontSize="9" Foreground="#64748B"/>
+                                                <TextBlock Text="{Binding SoftwareName}" FontSize="11" FontWeight="SemiBold"
+                                                           Foreground="#FF6B00" Margin="0,2,0,0"/>
+                                            </StackPanel>
+
+                                            <Button Grid.Column="1" Tag="{Binding SoftwareDownloadUrl}" Click="DownloadSoftware_Click"
+                                                    Cursor="Hand">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="GetBtn" CornerRadius="6" Padding="12,6">
+                                                            <Border.Background>
+                                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                                    <GradientStop Color="#FF6B00" Offset="0"/>
+                                                                    <GradientStop Color="#8B5CF6" Offset="1"/>
+                                                                </LinearGradientBrush>
+                                                            </Border.Background>
+                                                            <TextBlock Text="Get" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="GetBtn" Property="Opacity" Value="0.85"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+
+            <!-- ============================================== -->
+            <!-- ROW 4: SOFTWARE HUB                            -->
+            <!-- ============================================== -->
+            <Border Grid.Row="4" Background="#0A0A0C" BorderBrush="#1E1E22" BorderThickness="1"
+                    CornerRadius="12" Padding="20" Margin="0,20,0,0"
+                    Visibility="{Binding RequiredSoftware.Count, Converter={StaticResource CountToVisibilityConverter}}">
+                <StackPanel>
+                    <!-- Header -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                   Foreground="#8B5CF6" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="Software Hub" FontSize="15" FontWeight="SemiBold" Foreground="#F8FAFC" VerticalAlignment="Center"/>
+                        <Border Background="#158B5CF6" CornerRadius="6" Padding="8,3" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding RequiredSoftware.Count}" FontSize="10" FontWeight="Bold" Foreground="#8B5CF6"/>
+                        </Border>
+                        <TextBlock Text="apps recommended" FontSize="12" Foreground="#64748B" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    </StackPanel>
+
+                    <!-- Software List -->
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding RequiredSoftware}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#08FFFFFF" CornerRadius="10" Padding="14" Margin="0,0,10,0" Width="220">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                                            <TextBlock Text="{Binding Description}" FontSize="11" Foreground="#64748B"
+                                                       TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
+                                            <Button Tag="{Binding DownloadUrl}" Click="DownloadSoftware_Click"
+                                                    Margin="0,10,0,0" HorizontalAlignment="Left" Cursor="Hand">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="DlBtn" Background="#15FFFFFF" CornerRadius="6" Padding="12,6">
+                                                            <TextBlock Text="Download" FontSize="11" Foreground="#94A3B8"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="DlBtn" Property="Background" Value="#20FFFFFF"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
         </Grid>
-
-        <!-- Loading Indicator -->
-        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center"
-                    Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
-            <TextBlock Text="&#128268;" FontSize="64" HorizontalAlignment="Center" Margin="0,0,0,20"/>
-            <TextBlock Text="Detecting your accessories..." Style="{StaticResource HeadingText}"
-                     HorizontalAlignment="Center"/>
-            <TextBlock Text="Scanning connected devices..." Style="{StaticResource SecondaryText}"
-                     HorizontalAlignment="Center" Margin="0,8,0,0"/>
-        </StackPanel>
-
-        <!-- Accessories Grid -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled"
-                      CanContentScroll="False"
-                      PanningMode="VerticalOnly"
-                      IsDeferredScrollingEnabled="False"
-                      Visibility="{Binding IsLoading, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-
-            <StackPanel>
-                <!-- Mice Section -->
-                <Expander IsExpanded="False" BorderThickness="0"
-                          Visibility="{Binding Mice.Count, Converter={StaticResource CountToVisibilityConverter}}">
-                    <Expander.Header>
-                        <Grid Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#128433;" FontSize="24" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Mice" Style="{StaticResource HeadingText}" VerticalAlignment="Center"/>
-                                <Border Background="{StaticResource AccentBrush}" CornerRadius="10" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Mice.Count}" Style="{StaticResource SmallText}" Foreground="White" FontWeight="Bold"/>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                    </Expander.Header>
-                    <Border Background="{StaticResource SecondaryBrush}" CornerRadius="12" Padding="24" Margin="0,12,0,20">
-                        <ItemsControl ItemsSource="{Binding Mice}" ItemTemplate="{StaticResource AccessoryItemTemplate}"/>
-                    </Border>
-                </Expander>
-
-                <!-- Keyboards Section -->
-                <Expander IsExpanded="False" BorderThickness="0"
-                          Visibility="{Binding Keyboards.Count, Converter={StaticResource CountToVisibilityConverter}}">
-                    <Expander.Header>
-                        <Grid Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#9000;" FontSize="24" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Keyboards" Style="{StaticResource HeadingText}" VerticalAlignment="Center"/>
-                                <Border Background="{StaticResource AccentBrush}" CornerRadius="10" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Keyboards.Count}" Style="{StaticResource SmallText}" Foreground="White" FontWeight="Bold"/>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                    </Expander.Header>
-                    <Border Background="{StaticResource SecondaryBrush}" CornerRadius="12" Padding="24" Margin="0,12,0,20">
-                        <ItemsControl ItemsSource="{Binding Keyboards}" ItemTemplate="{StaticResource AccessoryItemTemplate}"/>
-                    </Border>
-                </Expander>
-
-                <!-- Headsets Section -->
-                <Expander IsExpanded="False" BorderThickness="0"
-                          Visibility="{Binding Headsets.Count, Converter={StaticResource CountToVisibilityConverter}}">
-                    <Expander.Header>
-                        <Grid Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#127911;" FontSize="24" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Headsets" Style="{StaticResource HeadingText}" VerticalAlignment="Center"/>
-                                <Border Background="{StaticResource AccentBrush}" CornerRadius="10" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Headsets.Count}" Style="{StaticResource SmallText}" Foreground="White" FontWeight="Bold"/>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                    </Expander.Header>
-                    <Border Background="{StaticResource SecondaryBrush}" CornerRadius="12" Padding="24" Margin="0,12,0,20">
-                        <ItemsControl ItemsSource="{Binding Headsets}" ItemTemplate="{StaticResource AccessoryItemTemplate}"/>
-                    </Border>
-                </Expander>
-
-                <!-- Speakers Section -->
-                <Expander IsExpanded="False" BorderThickness="0"
-                          Visibility="{Binding Speakers.Count, Converter={StaticResource CountToVisibilityConverter}}">
-                    <Expander.Header>
-                        <Grid Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#128266;" FontSize="24" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Speakers &amp; Audio" Style="{StaticResource HeadingText}" VerticalAlignment="Center"/>
-                                <Border Background="{StaticResource AccentBrush}" CornerRadius="10" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Speakers.Count}" Style="{StaticResource SmallText}" Foreground="White" FontWeight="Bold"/>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                    </Expander.Header>
-                    <Border Background="{StaticResource SecondaryBrush}" CornerRadius="12" Padding="24" Margin="0,12,0,20">
-                        <ItemsControl ItemsSource="{Binding Speakers}" ItemTemplate="{StaticResource AccessoryItemTemplate}"/>
-                    </Border>
-                </Expander>
-
-                <!-- Microphones Section -->
-                <Expander IsExpanded="False" BorderThickness="0"
-                          Visibility="{Binding Microphones.Count, Converter={StaticResource CountToVisibilityConverter}}">
-                    <Expander.Header>
-                        <Grid Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#127908;" FontSize="24" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Microphones" Style="{StaticResource HeadingText}" VerticalAlignment="Center"/>
-                                <Border Background="{StaticResource AccentBrush}" CornerRadius="10" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Microphones.Count}" Style="{StaticResource SmallText}" Foreground="White" FontWeight="Bold"/>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                    </Expander.Header>
-                    <Border Background="{StaticResource SecondaryBrush}" CornerRadius="12" Padding="24" Margin="0,12,0,20">
-                        <ItemsControl ItemsSource="{Binding Microphones}" ItemTemplate="{StaticResource AccessoryItemTemplate}"/>
-                    </Border>
-                </Expander>
-
-                <!-- Webcams Section -->
-                <Expander IsExpanded="False" BorderThickness="0"
-                          Visibility="{Binding Webcams.Count, Converter={StaticResource CountToVisibilityConverter}}">
-                    <Expander.Header>
-                        <Grid Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#128247;" FontSize="24" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Webcams" Style="{StaticResource HeadingText}" VerticalAlignment="Center"/>
-                                <Border Background="{StaticResource AccentBrush}" CornerRadius="10" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Webcams.Count}" Style="{StaticResource SmallText}" Foreground="White" FontWeight="Bold"/>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                    </Expander.Header>
-                    <Border Background="{StaticResource SecondaryBrush}" CornerRadius="12" Padding="24" Margin="0,12,0,20">
-                        <ItemsControl ItemsSource="{Binding Webcams}" ItemTemplate="{StaticResource AccessoryItemTemplate}"/>
-                    </Border>
-                </Expander>
-
-                <!-- Controllers Section -->
-                <Expander IsExpanded="False" BorderThickness="0"
-                          Visibility="{Binding Controllers.Count, Converter={StaticResource CountToVisibilityConverter}}">
-                    <Expander.Header>
-                        <Grid Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#127918;" FontSize="24" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Controllers" Style="{StaticResource HeadingText}" VerticalAlignment="Center"/>
-                                <Border Background="{StaticResource AccentBrush}" CornerRadius="10" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Controllers.Count}" Style="{StaticResource SmallText}" Foreground="White" FontWeight="Bold"/>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                    </Expander.Header>
-                    <Border Background="{StaticResource SecondaryBrush}" CornerRadius="12" Padding="24" Margin="0,12,0,20">
-                        <ItemsControl ItemsSource="{Binding Controllers}" ItemTemplate="{StaticResource AccessoryItemTemplate}"/>
-                    </Border>
-                </Expander>
-
-                <!-- Monitors Section -->
-                <Expander IsExpanded="False" BorderThickness="0"
-                          Visibility="{Binding Monitors.Count, Converter={StaticResource CountToVisibilityConverter}}">
-                    <Expander.Header>
-                        <Grid Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#128421;" FontSize="24" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Monitors" Style="{StaticResource HeadingText}" VerticalAlignment="Center"/>
-                                <Border Background="{StaticResource AccentBrush}" CornerRadius="10" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Monitors.Count}" Style="{StaticResource SmallText}" Foreground="White" FontWeight="Bold"/>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                    </Expander.Header>
-                    <Border Background="{StaticResource SecondaryBrush}" CornerRadius="12" Padding="24" Margin="0,12,0,20">
-                        <ItemsControl ItemsSource="{Binding Monitors}" ItemTemplate="{StaticResource AccessoryItemTemplate}"/>
-                    </Border>
-                </Expander>
-
-                <!-- Other Accessories Section -->
-                <Expander IsExpanded="False" BorderThickness="0"
-                          Visibility="{Binding OtherAccessories.Count, Converter={StaticResource CountToVisibilityConverter}}">
-                    <Expander.Header>
-                        <Grid Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#128268;" FontSize="24" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Other Accessories" Style="{StaticResource HeadingText}" VerticalAlignment="Center"/>
-                                <Border Background="{StaticResource AccentBrush}" CornerRadius="10" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding OtherAccessories.Count}" Style="{StaticResource SmallText}" Foreground="White" FontWeight="Bold"/>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                    </Expander.Header>
-                    <Border Background="{StaticResource SecondaryBrush}" CornerRadius="12" Padding="24" Margin="0,12,0,20">
-                        <ItemsControl ItemsSource="{Binding OtherAccessories}" ItemTemplate="{StaticResource AccessoryItemTemplate}"/>
-                    </Border>
-                </Expander>
-            </StackPanel>
-        </ScrollViewer>
-    </Grid>
+    </ScrollViewer>
 </Page>
